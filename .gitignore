@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.db
+*.db-shm
+*.db-wal
+*.chunk
+*.sha256
+data_disk*/
+.DS_Store
+.idea/
+.vscode/

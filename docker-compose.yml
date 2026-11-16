@@ -1,0 +1,129 @@
+version: "3.9"
+
+services:
+  controller:
+    build: .
+    container_name: dfs-controller
+    command: uvicorn controller.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - controller_data:/data/controller
+    environment:
+      - DFS_CONFIG_PATH=/app/config.yaml
+      - CONTROLLER_DB_PATH=/data/controller/metadata.db
+      - COMPONENT_NAME=controller
+
+  node1:
+    build: .
+    container_name: dfs-node1
+    command: uvicorn storage_node.main:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
+    depends_on:
+      - controller
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - node1_disk1:/data/disk1
+      - node1_disk2:/data/disk2
+    environment:
+      - NODE_ID=node1
+      - HOST_ID=machine-1
+      - NODE_URL=http://node1:8001
+      - CONTROLLER_URL=http://controller:8000
+      - DISKS=disk1:/data/disk1,disk2:/data/disk2
+      - SIMULATED_DISK_CAPACITY_BYTES=1073741824
+
+  node2:
+    build: .
+    container_name: dfs-node2
+    command: uvicorn storage_node.main:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8002:8001"
+    depends_on:
+      - controller
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - node2_disk1:/data/disk1
+      - node2_disk2:/data/disk2
+    environment:
+      - NODE_ID=node2
+      - HOST_ID=machine-2
+      - NODE_URL=http://node2:8001
+      - CONTROLLER_URL=http://controller:8000
+      - DISKS=disk1:/data/disk1,disk2:/data/disk2
+      - SIMULATED_DISK_CAPACITY_BYTES=1073741824
+
+  node3:
+    build: .
+    container_name: dfs-node3
+    command: uvicorn storage_node.main:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8003:8001"
+    depends_on:
+      - controller
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - node3_disk1:/data/disk1
+      - node3_disk2:/data/disk2
+    environment:
+      - NODE_ID=node3
+      - HOST_ID=machine-3
+      - NODE_URL=http://node3:8001
+      - CONTROLLER_URL=http://controller:8000
+      - DISKS=disk1:/data/disk1,disk2:/data/disk2
+      - SIMULATED_DISK_CAPACITY_BYTES=1073741824
+
+  node4:
+    build: .
+    container_name: dfs-node4
+    command: uvicorn storage_node.main:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8004:8001"
+    depends_on:
+      - controller
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - node4_disk1:/data/disk1
+      - node4_disk2:/data/disk2
+    environment:
+      - NODE_ID=node4
+      - HOST_ID=machine-4
+      - NODE_URL=http://node4:8001
+      - CONTROLLER_URL=http://controller:8000
+      - DISKS=disk1:/data/disk1,disk2:/data/disk2
+      - SIMULATED_DISK_CAPACITY_BYTES=1073741824
+
+  node5:
+    build: .
+    container_name: dfs-node5
+    command: uvicorn storage_node.main:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8005:8001"
+    depends_on:
+      - controller
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - node5_disk1:/data/disk1
+      - node5_disk2:/data/disk2
+    environment:
+      - NODE_ID=node5
+      - HOST_ID=machine-5
+      - NODE_URL=http://node5:8001
+      - CONTROLLER_URL=http://controller:8000
+      - DISKS=disk1:/data/disk1,disk2:/data/disk2
+      - SIMULATED_DISK_CAPACITY_BYTES=1073741824
+
+volumes:
+  controller_data:
+  node1_disk1:
+  node1_disk2:
+  node2_disk1:
+  node2_disk2:
+  node3_disk1:
+  node3_disk2:
+  node4_disk1:
+  node4_disk2:
+  node5_disk1:
+  node5_disk2:
