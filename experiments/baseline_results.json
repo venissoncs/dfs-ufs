@@ -1,0 +1,12 @@
+{
+    "ambiente": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 165 Stepping 3, GenuineIntel",
+    "disco": {
+        "tempo_segundos": 2.48,
+        "velocidade_mbs": 413.05
+    },
+    "rede": {
+        "output": "\r\nDisparando 127.0.0.1 com 32 bytes de dados:\r\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\r\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\r\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\r\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\r\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\r\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\r\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\r\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\r\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\r\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\r\n\r\nEstat\u00edsticas do Ping para 127.0.0.1:\r\n    Pacotes: Enviados = 10, Recebidos = 10, Perdidos = 0 (0% de\r\n             perda),\r\nAproximar um n\u00famero redondo de vezes em milissegundos:\r\n    M\u00ednimo = 0ms, M\u00e1ximo = 0ms, M\u00e9dia = 0ms\r\n"
+    },
+    "data": "2026-11-16 16:30:15"
+}
