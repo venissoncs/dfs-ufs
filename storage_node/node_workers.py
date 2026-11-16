@@ -40,9 +40,39 @@ async def register_and_heartbeat_loop():
                         "existing_chunks": list_all_existing_chunks(),
                     }
                     resp = await client.post(f"{CONTROLLER_URL}/cluster/register", json=payload)
+                    
                     if resp.status_code == 200:
                         registered = True
                         log_event(NODE_ID, "REGISTERED_WITH_CONTROLLER", target_id=CONTROLLER_URL)
+                        
+                        # --- INÍCIO DA RECONCILIAÇÃO (RF6) ---
+                        # Lê a resposta do controlador para ver se há blocos obsoletos
+                        try:
+                            resp_data = resp.json()
+                            obsolete_chunks = resp_data.get("obsolete_chunks_to_delete", [])
+                            
+                            if obsolete_chunks:
+                                # Pega a lista de discos locais para varrer
+                                discos_locais = parse_configured_disks()
+                                
+                                for disk_id in discos_locais.keys():
+                                    for chunk_id in obsolete_chunks:
+                                        # A função delete_chunk_from_disk já tem missing_ok=True,
+                                        # então não quebra se o arquivo não existir naquele disco.
+                                        delete_chunk_from_disk(disk_id, chunk_id)
+                                
+                                log_event(
+                                    NODE_ID, 
+                                    "OBSOLETE_CHUNKS_DELETED", 
+                                    level="WARNING", 
+                                    count=len(obsolete_chunks),
+                                    chunks=obsolete_chunks
+                                )
+                        except Exception as parse_exc:
+                            # Se o controlador não mandar JSON ou não tiver o campo, não travamos o nó
+                            log_event(NODE_ID, "PARSE_REGISTER_RESPONSE_ERROR", level="WARNING", error=str(parse_exc))
+                        # --- FIM DA RECONCILIAÇÃO ---
+                        
                 else:
                     hb_payload = {
                         "node_id": NODE_ID,
@@ -77,7 +107,10 @@ async def scrubbing_loop():
                     if not hash_file.exists():
                         continue
                     expected_hash = hash_file.read_text(encoding="utf-8").strip()
+                    
+                    # Recalcula o hash para ver se o arquivo foi corrompido
                     actual_hash = compute_sha256(chunk_file.read_bytes())
+                    
                     if actual_hash != expected_hash:
                         log_event(
                             NODE_ID,
@@ -88,7 +121,10 @@ async def scrubbing_loop():
                             expected_hash=expected_hash,
                             actual_hash=actual_hash,
                         )
+                        # Apaga o bloco corrompido do disco
                         delete_chunk_from_disk(disk_id, chunk_id)
+                        
+                        # Avisa o controlador para ele disparar a re-replicação
                         try:
                             await client.post(
                                 f"{CONTROLLER_URL}/cluster/report-corruption",
