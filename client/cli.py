@@ -28,24 +28,33 @@ def _handle_http_error(resp: httpx.Response, context: str) -> None:
     typer.secho(f"Erro ({context}) [HTTP {resp.status_code}]: {detail}", fg=typer.colors.RED)
     raise typer.Exit(1)
 
-
 @app.command("put")
-def put_file(local_path: str, remote_path: str, replication: int = typer.Option(None, "-n")):
+def put_file(
+    local_path: str = typer.Argument(..., help="Caminho do arquivo local a enviar"),
+    remote_path: str = typer.Argument(..., help="Caminho de destino no DFS (ex: /docs/relatorio.pdf)"),
+    replication: Optional[int] = typer.Option(None, "-n", "--replication", help="Fator de replicação N"),
+    encrypt: Optional[bool] = typer.Option(
+        None,
+        "--encrypt/--no-encrypt",
+        help="Sobrescreve a configuração de criptografia AES-256-GCM",
+    ),
+):
     """
     RF1, RF3, RF4, RF9:
-1. Lê o arquivo local, calcula hash total, divide em blocos (chunks).
-2. Se criptografia estiver ativa no config.yaml, cifra cada bloco com AES-256-GCM.
-3. Pede alocação de nós ao Controlador (`POST /files/allocate`).
-4. Transfere cada bloco diretamente para os Storage Nodes indicados (`PUT /chunks/{id}`).
+    Envia um arquivo local para o cluster distribuído.
     """
     cfg = load_config()
-    chunk_size = cfg.get("chunk_size_bytes", 4 * 1024 * 1024)
+    chunk_size = int(cfg.get("chunk_size_bytes", 4 * 1024 * 1024))
     enc_cfg = cfg.get("encryption", {})
-    enc_enabled = bool(enc_cfg.get("enabled", False))
+    enc_enabled = bool(enc_cfg.get("enabled", False)) if encrypt is None else encrypt
     key_hex = enc_cfg.get("key_hex", "")
 
+    if enc_enabled and not key_hex:
+        typer.secho("Erro: criptografia habilitada, mas 'encryption.key_hex' não está configurada.", fg=typer.colors.RED)
+        raise typer.Exit(1)
+
     src = Path(local_path)
-    if not src.exists():
+    if not src.exists() or not src.is_file():
         typer.secho(f"Arquivo local não encontrado: {local_path}", fg=typer.colors.RED)
         raise typer.Exit(1)
 
@@ -83,8 +92,7 @@ def put_file(local_path: str, remote_path: str, replication: int = typer.Option(
             },
         )
         if alloc_resp.status_code != 200:
-            typer.secho(f"Erro ao alocar no controlador: {alloc_resp.text}", fg=typer.colors.RED)
-            raise typer.Exit(1)
+            _handle_http_error(alloc_resp, "alocação no controlador")
 
         alloc_data = alloc_resp.json()
         allocations = alloc_data["allocations"]
@@ -100,19 +108,31 @@ def put_file(local_path: str, remote_path: str, replication: int = typer.Option(
                         "X-Expected-Hash": c_hash,
                     },
                 )
-                resp.raise_for_status()
+                if resp.status_code != 200:
+                    _handle_http_error(resp, f"gravação do bloco {chunk_id} em {target['node_id']}")
 
-    log_event("client", "FILE_UPLOADED", target_id=remote_path, chunks=len(chunks_payload))
-    typer.secho(f"Arquivo '{remote_path}' enviado com sucesso ({len(chunks_payload)} blocos).", fg=typer.colors.GREEN)
+    log_event(
+        "client",
+        "FILE_UPLOADED",
+        target_id=remote_path,
+        chunks=len(chunks_payload),
+        encrypted=enc_enabled,
+    )
+    typer.secho(
+        f"Arquivo '{remote_path}' enviado com sucesso ({len(chunks_payload)} blocos, criptografia={'ON' if enc_enabled else 'OFF'}).",
+        fg=typer.colors.GREEN,
+    )
 
 
 @app.command("get")
-def get_file(remote_path: str, local_output: str):
+def get_file(
+    remote_path: str = typer.Argument(..., help="Caminho do arquivo no DFS"),
+    local_output: str = typer.Argument(..., help="Caminho local onde salvar o arquivo baixado"),
+):
     """
     RF1, RF4, RF9:
-    Consulta metadados no controlador, baixa cada bloco de uma réplica viva,
-    verifica o SHA-256 (tenta outra réplica e reporta corrupção se falhar),
-    decifra se necessário e reconstrói o arquivo.
+    Baixa um arquivo do DFS, verifica SHA-256 de cada bloco e do arquivo completo,
+    faz fallback automático para outra réplica em caso de corrupção e decifra se necessário.
     """
     cfg = load_config()
     key_hex = cfg.get("encryption", {}).get("key_hex", "")
@@ -120,11 +140,11 @@ def get_file(remote_path: str, local_output: str):
     with httpx.Client(timeout=30.0) as client:
         meta_resp = client.get(f"{CONTROLLER_URL}/files/metadata", params={"path": remote_path})
         if meta_resp.status_code != 200:
-            typer.secho(f"Erro ao obter metadados: {meta_resp.text}", fg=typer.colors.RED)
-            raise typer.Exit(1)
+            _handle_http_error(meta_resp, "consulta de metadados")
 
         meta = meta_resp.json()
         encrypted = bool(meta.get("encrypted", False))
+        expected_file_hash = meta.get("file_hash")
         assembled = bytearray()
 
         for chunk in sorted(meta.get("chunks", []), key=lambda c: c["index"]):
@@ -140,8 +160,17 @@ def get_file(remote_path: str, local_output: str):
                     )
                     if r.status_code != 200:
                         continue
+
                     actual_hash = compute_sha256(r.content)
                     if actual_hash != expected_hash:
+                        log_event(
+                            "client",
+                            "CORRUPT_REPLICA_DETECTED",
+                            target_id=chunk_id,
+                            level="WARNING",
+                            node_id=rep["node_id"],
+                            disk_id=rep["disk_id"],
+                        )
                         client.post(
                             f"{CONTROLLER_URL}/cluster/report-corruption",
                             json={
@@ -152,20 +181,33 @@ def get_file(remote_path: str, local_output: str):
                             },
                         )
                         continue
+
                     downloaded = r.content
                     break
                 except Exception:
                     continue
 
             if downloaded is None:
-                typer.secho(f"Falha crítica: nenhuma réplica íntegra disponível para o bloco {chunk_id}", fg=typer.colors.RED)
+                typer.secho(
+                    f"Falha crítica: nenhuma réplica íntegra disponível para o bloco {chunk_id}",
+                    fg=typer.colors.RED,
+                )
                 raise typer.Exit(1)
 
             if encrypted:
                 downloaded = decrypt_aes_gcm(downloaded, key_hex)
             assembled.extend(downloaded)
 
-    Path(local_output).write_bytes(bytes(assembled))
+    final_bytes = bytes(assembled)
+    if expected_file_hash and compute_sha256(final_bytes) != expected_file_hash:
+        typer.secho("Falha de integridade: hash final do arquivo reconstruído não confere!", fg=typer.colors.RED)
+        raise typer.Exit(1)
+
+    out_path = Path(local_output)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(final_bytes)
+
+    log_event("client", "FILE_DOWNLOADED", target_id=remote_path, size=len(final_bytes))
     typer.secho(f"Arquivo baixado e verificado em '{local_output}'.", fg=typer.colors.GREEN)
 
 
