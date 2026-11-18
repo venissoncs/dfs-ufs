@@ -1,5 +1,6 @@
 import os
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 from common.logger import log_event
 
@@ -19,10 +20,12 @@ def get_connection() -> sqlite3.Connection:
 def init_db() -> None:
     """
     RF10 - Persistência e recuperação de metadados.
-    Cria as tabelas caso não existam. Quando o controlador reinicia, todo o estado
-    é recuperado automaticamente deste banco.
+    Cria as tabelas caso não existam, cria índices para consultas rápidas (E4) e,
+    quando o controlador reinicia, limpa locks órfãos e recupera arquivos que
+    estavam `EM_ESCRITA` no momento de uma eventual queda.
     """
     conn = get_connection()
+    now_iso = datetime.now(timezone.utc).isoformat()
     with conn:
         conn.executescript(
             """
@@ -84,11 +87,56 @@ def init_db() -> None:
                 owner_id TEXT NOT NULL,
                 expires_at TEXT NOT NULL
             );
+
+            CREATE INDEX IF NOT EXISTS idx_chunks_file_id ON chunks(file_id);
+            CREATE INDEX IF NOT EXISTS idx_replicas_chunk_id ON chunk_replicas(chunk_id);
+            CREATE INDEX IF NOT EXISTS idx_replicas_node_id ON chunk_replicas(node_id);
+            CREATE INDEX IF NOT EXISTS idx_files_state ON files(state);
             """
         )
         # Garante que o diretório raiz exista
         conn.execute(
-            "INSERT OR IGNORE INTO directories (path, created_at) VALUES ('/', datetime('now'))"
+            "INSERT OR IGNORE INTO directories (path, created_at) VALUES ('/', ?)",
+            (now_iso,),
         )
+
+        # RF10 + Tolerância a falhas: limpa locks expirados e desfaz ou conclui escritas
+        # interrompidas caso o controlador tenha caído no meio de uma gravação
+        conn.execute("DELETE FROM file_locks WHERE expires_at <= ?", (now_iso,))
+        writing_files = conn.execute(
+            "SELECT file_id, path, replication_factor FROM files WHERE state = 'EM_ESCRITA'"
+        ).fetchall()
+        for wf in writing_files:
+            chunk_rows = conn.execute(
+                "SELECT chunk_id FROM chunks WHERE file_id = ?", (wf["file_id"],)
+            ).fetchall()
+            if not chunk_rows:
+                conn.execute("DELETE FROM files WHERE file_id = ?", (wf["file_id"],))
+                conn.execute("DELETE FROM file_locks WHERE path = ?", (wf["path"],))
+                continue
+
+            # Se todos os chunks têm pelo menos 1 réplica ACTIVE, promove a SUB_REPLICADO/INTEGRO;
+            # caso contrário, desfaz a escrita incompleta.
+            active_per_chunk = [
+                conn.execute(
+                    "SELECT COUNT(*) FROM chunk_replicas WHERE chunk_id = ? AND status = 'ACTIVE'",
+                    (c["chunk_id"],),
+                ).fetchone()[0]
+                for c in chunk_rows
+            ]
+            if all(cnt >= wf["replication_factor"] for cnt in active_per_chunk):
+                conn.execute(
+                    "UPDATE files SET state = 'INTEGRO', updated_at = ? WHERE file_id = ?",
+                    (now_iso, wf["file_id"]),
+                )
+            elif all(cnt >= 1 for cnt in active_per_chunk):
+                conn.execute(
+                    "UPDATE files SET state = 'SUB_REPLICADO', updated_at = ? WHERE file_id = ?",
+                    (now_iso, wf["file_id"]),
+                )
+            else:
+                conn.execute("DELETE FROM files WHERE file_id = ?", (wf["file_id"],))
+            conn.execute("DELETE FROM file_locks WHERE path = ?", (wf["path"],))
+
     conn.close()
     log_event("controller", "DB_INITIALIZED", target_id=DB_PATH)
