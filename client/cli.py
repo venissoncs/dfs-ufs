@@ -1,13 +1,6 @@
 """
 PESSOA 4: Interface de Linha de Comando (CLI) do Usuário.
-Implementa:
-- RF1: Operações completas sobre arquivos e diretórios (put, get, rm, mv, ls, mkdir, rmdir, stat).
-- RF2: Interface CLI via Typer.
-- RF4: Divisão em chunks, verificação de hash na leitura, fallback em outra réplica e reporte de corrupção.
-- RF7: Comando drain de nó (com acompanhamento opcional de progresso).
-- RF9: Criptografia AES-256-GCM no cliente (configurável via config.yaml ou flag CLI).
-- RF11: Consulta de status do cluster.
-- RF12: Logs estruturados em JSON.
+Implementa: RF1, RF2, RF4 (divisão em chunks e verificação no cliente) e RF9 (criptografia AES-256-GCM).
 """
 import json
 import os
@@ -37,32 +30,22 @@ def _handle_http_error(resp: httpx.Response, context: str) -> None:
 
 
 @app.command("put")
-def put_file(
-    local_path: str = typer.Argument(..., help="Caminho do arquivo local a enviar"),
-    remote_path: str = typer.Argument(..., help="Caminho de destino no DFS (ex: /docs/relatorio.pdf)"),
-    replication: Optional[int] = typer.Option(None, "-n", "--replication", help="Fator de replicação N"),
-    encrypt: Optional[bool] = typer.Option(
-        None,
-        "--encrypt/--no-encrypt",
-        help="Sobrescreve a configuração de criptografia AES-256-GCM",
-    ),
-):
+def put_file(local_path: str, remote_path: str, replication: int = typer.Option(None, "-n")):
     """
     RF1, RF3, RF4, RF9:
-    Envia um arquivo local para o cluster distribuído.
+1. Lê o arquivo local, calcula hash total, divide em blocos (chunks).
+2. Se criptografia estiver ativa no config.yaml, cifra cada bloco com AES-256-GCM.
+3. Pede alocação de nós ao Controlador (`POST /files/allocate`).
+4. Transfere cada bloco diretamente para os Storage Nodes indicados (`PUT /chunks/{id}`).
     """
     cfg = load_config()
-    chunk_size = int(cfg.get("chunk_size_bytes", 4 * 1024 * 1024))
+    chunk_size = cfg.get("chunk_size_bytes", 4 * 1024 * 1024)
     enc_cfg = cfg.get("encryption", {})
-    enc_enabled = bool(enc_cfg.get("enabled", False)) if encrypt is None else encrypt
+    enc_enabled = bool(enc_cfg.get("enabled", False))
     key_hex = enc_cfg.get("key_hex", "")
 
-    if enc_enabled and not key_hex:
-        typer.secho("Erro: criptografia habilitada, mas 'encryption.key_hex' não está configurada.", fg=typer.colors.RED)
-        raise typer.Exit(1)
-
     src = Path(local_path)
-    if not src.exists() or not src.is_file():
+    if not src.exists():
         typer.secho(f"Arquivo local não encontrado: {local_path}", fg=typer.colors.RED)
         raise typer.Exit(1)
 
@@ -100,7 +83,8 @@ def put_file(
             },
         )
         if alloc_resp.status_code != 200:
-            _handle_http_error(alloc_resp, "alocação no controlador")
+            typer.secho(f"Erro ao alocar no controlador: {alloc_resp.text}", fg=typer.colors.RED)
+            raise typer.Exit(1)
 
         alloc_data = alloc_resp.json()
         allocations = alloc_data["allocations"]
@@ -116,31 +100,19 @@ def put_file(
                         "X-Expected-Hash": c_hash,
                     },
                 )
-                if resp.status_code != 200:
-                    _handle_http_error(resp, f"gravação do bloco {chunk_id} em {target['node_id']}")
+                resp.raise_for_status()
 
-    log_event(
-        "client",
-        "FILE_UPLOADED",
-        target_id=remote_path,
-        chunks=len(chunks_payload),
-        encrypted=enc_enabled,
-    )
-    typer.secho(
-        f"Arquivo '{remote_path}' enviado com sucesso ({len(chunks_payload)} blocos, criptografia={'ON' if enc_enabled else 'OFF'}).",
-        fg=typer.colors.GREEN,
-    )
+    log_event("client", "FILE_UPLOADED", target_id=remote_path, chunks=len(chunks_payload))
+    typer.secho(f"Arquivo '{remote_path}' enviado com sucesso ({len(chunks_payload)} blocos).", fg=typer.colors.GREEN)
 
 
 @app.command("get")
-def get_file(
-    remote_path: str = typer.Argument(..., help="Caminho do arquivo no DFS"),
-    local_output: str = typer.Argument(..., help="Caminho local onde salvar o arquivo baixado"),
-):
+def get_file(remote_path: str, local_output: str):
     """
     RF1, RF4, RF9:
-    Baixa um arquivo do DFS, verifica SHA-256 de cada bloco e do arquivo completo,
-    faz fallback automático para outra réplica em caso de corrupção e decifra se necessário.
+    Consulta metadados no controlador, baixa cada bloco de uma réplica viva,
+    verifica o SHA-256 (tenta outra réplica e reporta corrupção se falhar),
+    decifra se necessário e reconstrói o arquivo.
     """
     cfg = load_config()
     key_hex = cfg.get("encryption", {}).get("key_hex", "")
@@ -148,11 +120,11 @@ def get_file(
     with httpx.Client(timeout=30.0) as client:
         meta_resp = client.get(f"{CONTROLLER_URL}/files/metadata", params={"path": remote_path})
         if meta_resp.status_code != 200:
-            _handle_http_error(meta_resp, "consulta de metadados")
+            typer.secho(f"Erro ao obter metadados: {meta_resp.text}", fg=typer.colors.RED)
+            raise typer.Exit(1)
 
         meta = meta_resp.json()
         encrypted = bool(meta.get("encrypted", False))
-        expected_file_hash = meta.get("file_hash")
         assembled = bytearray()
 
         for chunk in sorted(meta.get("chunks", []), key=lambda c: c["index"]):
@@ -168,17 +140,8 @@ def get_file(
                     )
                     if r.status_code != 200:
                         continue
-
                     actual_hash = compute_sha256(r.content)
                     if actual_hash != expected_hash:
-                        log_event(
-                            "client",
-                            "CORRUPT_REPLICA_DETECTED",
-                            target_id=chunk_id,
-                            level="WARNING",
-                            node_id=rep["node_id"],
-                            disk_id=rep["disk_id"],
-                        )
                         client.post(
                             f"{CONTROLLER_URL}/cluster/report-corruption",
                             json={
@@ -189,33 +152,20 @@ def get_file(
                             },
                         )
                         continue
-
                     downloaded = r.content
                     break
                 except Exception:
                     continue
 
             if downloaded is None:
-                typer.secho(
-                    f"Falha crítica: nenhuma réplica íntegra disponível para o bloco {chunk_id}",
-                    fg=typer.colors.RED,
-                )
+                typer.secho(f"Falha crítica: nenhuma réplica íntegra disponível para o bloco {chunk_id}", fg=typer.colors.RED)
                 raise typer.Exit(1)
 
             if encrypted:
                 downloaded = decrypt_aes_gcm(downloaded, key_hex)
             assembled.extend(downloaded)
 
-    final_bytes = bytes(assembled)
-    if expected_file_hash and compute_sha256(final_bytes) != expected_file_hash:
-        typer.secho("Falha de integridade: hash final do arquivo reconstruído não confere!", fg=typer.colors.RED)
-        raise typer.Exit(1)
-
-    out_path = Path(local_output)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_bytes(final_bytes)
-
-    log_event("client", "FILE_DOWNLOADED", target_id=remote_path, size=len(final_bytes))
+    Path(local_output).write_bytes(bytes(assembled))
     typer.secho(f"Arquivo baixado e verificado em '{local_output}'.", fg=typer.colors.GREEN)
 
 
@@ -284,44 +234,6 @@ def remove_dir(
         typer.secho(f"Diretório '{removed_path}' removido.", fg=typer.colors.GREEN)
 
 
-@app.command("rm")
-def remove_file(path: str = typer.Argument(..., help="Caminho do arquivo a remover")):
-    """RF1: Remove um arquivo e suas réplicas nos Storage Nodes."""
-    with httpx.Client(timeout=15.0) as client:
-        r = client.delete(f"{CONTROLLER_URL}/files", params={"path": path})
-        if r.status_code != 200:
-            _handle_http_error(r, "remover arquivo")
-
-        data = r.json()
-        log_event("client", "FILE_DELETED", target_id=data.get("path", path))
-        typer.secho(
-            f"Arquivo '{data.get('path', path)}' removido ({data.get('deleted_replicas', 0)} réplicas limpas).",
-            fg=typer.colors.GREEN,
-        )
-
-
-@app.command("mv")
-def move_or_rename(
-    old_path: str = typer.Argument(..., help="Caminho atual do arquivo ou diretório"),
-    new_path: str = typer.Argument(..., help="Novo caminho de destino"),
-):
-    """RF1: Renomeia ou move um arquivo ou diretório."""
-    with httpx.Client(timeout=10.0) as client:
-        r = client.post(
-            f"{CONTROLLER_URL}/files/rename",
-            json={"old_path": old_path, "new_path": new_path},
-        )
-        if r.status_code != 200:
-            _handle_http_error(r, "mover/renomear")
-
-        data = r.json()
-        log_event("client", "PATH_RENAMED", target_id=old_path, new_path=new_path)
-        typer.secho(
-            f"Movido com sucesso: '{data.get('old_path', old_path)}' -> '{data.get('new_path', new_path)}'.",
-            fg=typer.colors.GREEN,
-        )
-
-
 @app.command("stat")
 def file_stat(
     path: str = typer.Argument(..., help="Caminho do arquivo no DFS"),
@@ -361,6 +273,43 @@ def file_stat(
                 + (", ".join(locs) if locs else "NENHUMA RÉPLICA ATIVA")
             )
 
+@app.command("rm")
+def remove_file(path: str = typer.Argument(..., help="Caminho do arquivo a remover")):
+    """RF1: Remove um arquivo e suas réplicas nos Storage Nodes."""
+    with httpx.Client(timeout=15.0) as client:
+        r = client.delete(f"{CONTROLLER_URL}/files", params={"path": path})
+        if r.status_code != 200:
+            _handle_http_error(r, "remover arquivo")
+
+        data = r.json()
+        log_event("client", "FILE_DELETED", target_id=data.get("path", path))
+        typer.secho(
+            f"Arquivo '{data.get('path', path)}' removido ({data.get('deleted_replicas', 0)} réplicas limpas).",
+            fg=typer.colors.GREEN,
+        )
+
+
+@app.command("mv")
+def move_or_rename(
+    old_path: str = typer.Argument(..., help="Caminho atual do arquivo ou diretório"),
+    new_path: str = typer.Argument(..., help="Novo caminho de destino"),
+):
+    """RF1: Renomeia ou move um arquivo ou diretório."""
+    with httpx.Client(timeout=10.0) as client:
+        r = client.post(
+            f"{CONTROLLER_URL}/files/rename",
+            json={"old_path": old_path, "new_path": new_path},
+        )
+        if r.status_code != 200:
+            _handle_http_error(r, "mover/renomear")
+
+        data = r.json()
+        log_event("client", "PATH_RENAMED", target_id=old_path, new_path=new_path)
+        typer.secho(
+            f"Movido com sucesso: '{data.get('old_path', old_path)}' -> '{data.get('new_path', new_path)}'.",
+            fg=typer.colors.GREEN,
+        )
+
 
 @app.command("drain")
 def drain_node(
@@ -390,10 +339,9 @@ def drain_node(
                     typer.secho(f"Nó '{node_id}' completamente esvaziado e pronto para remoção.", fg=typer.colors.GREEN)
                     break
 
-
 @app.command("status")
 def cluster_status():
-    """RF11: Exibe o estado atual dos nós, discos, arquivos e re-replicações."""
+    """RF11: Exibe o estado atual dos nós, discos e arquivos."""
     with httpx.Client(timeout=10.0) as client:
         r = client.get(f"{CONTROLLER_URL}/cluster/status")
         if r.status_code != 200:
