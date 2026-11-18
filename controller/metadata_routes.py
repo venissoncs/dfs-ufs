@@ -462,7 +462,18 @@ def confirm_chunk(req: ConfirmChunkRequest):
 
                 if all(c >= desired_n for c in live_counts):
                     new_state = FileState.HEALTHY.value
-                elif all(c >= effective_w for c in live_counts):
+                elif (
+                    file_row["state"] != FileState.WRITING.value
+                    and all(c >= effective_w for c in live_counts)
+                ):
+                    new_state = FileState.UNDER_REPLICATED.value
+                    trigger_repair = True
+                elif (
+                    file_row["state"] == FileState.WRITING.value
+                    and min_allocated < desired_n
+                    and all(c >= effective_w for c in live_counts)
+                ):
+                    # Só sai de EM_ESCRITA como SUB_REPLICADO se não havia N nós disponíveis na alocação
                     new_state = FileState.UNDER_REPLICATED.value
                     trigger_repair = True
                 else:

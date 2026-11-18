@@ -10,6 +10,8 @@ env/
 *.chunk
 *.sha256
 data_disk*/
+runtime_data/
+arquivos_demo/
 .DS_Store
 .idea/
 .vscode/
