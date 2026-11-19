@@ -13,7 +13,7 @@ from common.logger import log_event
 from storage_node.disk_manager import (
     parse_configured_disks,
     get_disks_status,
-    list_all_existing_chunks,
+    list_verified_replicas,
     delete_chunk_from_disk,
 )
 
@@ -27,22 +27,27 @@ async def register_and_heartbeat_loop():
     cfg = load_config()
     interval = cfg.get("heartbeat", {}).get("interval_sec", 3)
     registered = False
+    previous_disks = set()
 
     async with httpx.AsyncClient(timeout=5.0) as client:
         while True:
             try:
                 if not registered:
+                    inventory = list_verified_replicas()
                     payload = {
                         "node_id": NODE_ID,
                         "host_id": HOST_ID,
                         "url": NODE_URL,
+                        "public_url": os.getenv("NODE_PUBLIC_URL", NODE_URL),
                         "disks": [d.model_dump() for d in get_disks_status()],
-                        "existing_chunks": list_all_existing_chunks(),
+                        "existing_chunks": sorted({r["chunk_id"] for r in inventory}),
+                        "existing_replicas": inventory,
                     }
                     resp = await client.post(f"{CONTROLLER_URL}/cluster/register", json=payload)
                     
                     if resp.status_code == 200:
                         registered = True
+                        previous_disks = {d["disk_id"] for d in payload["disks"]}
                         log_event(NODE_ID, "REGISTERED_WITH_CONTROLLER", target_id=CONTROLLER_URL)
                         
                         # --- INÍCIO DA RECONCILIAÇÃO (RF6) ---
@@ -74,13 +79,19 @@ async def register_and_heartbeat_loop():
                         # --- FIM DA RECONCILIAÇÃO ---
                         
                 else:
+                    disks = [d.model_dump() for d in get_disks_status()]
+                    current_disks = {d["disk_id"] for d in disks}
                     hb_payload = {
                         "node_id": NODE_ID,
-                        "disks": [d.model_dump() for d in get_disks_status()],
+                        "disks": disks,
                     }
                     resp = await client.post(f"{CONTROLLER_URL}/cluster/heartbeat", json=hb_payload)
                     if resp.status_code == 404:
                         registered = False
+                    elif resp.status_code == 200:
+                        if current_disks - previous_disks:
+                            registered = False  # Reconcilia blocos de discos novos ou retornados.
+                        previous_disks = current_disks
             except Exception as exc:
                 log_event(NODE_ID, "HEARTBEAT_ERROR", level="WARNING", error=str(exc))
 
@@ -104,13 +115,14 @@ async def scrubbing_loop():
                 for chunk_file in list(path.glob("*.chunk")):
                     chunk_id = chunk_file.stem
                     hash_file = path / f"{chunk_id}.sha256"
-                    if not hash_file.exists():
+                    try:
+                        expected_hash = hash_file.read_text(encoding="utf-8", errors="replace").strip() if hash_file.exists() else ""
+                        actual_hash = compute_sha256(chunk_file.read_bytes())
+                    except OSError as exc:
+                        log_event(NODE_ID, "SCRUBBING_IO_ERROR", target_id=chunk_id, level="ERROR", error=str(exc))
                         continue
-                    expected_hash = hash_file.read_text(encoding="utf-8").strip()
                     
                     # Recalcula o hash para ver se o arquivo foi corrompido
-                    actual_hash = compute_sha256(chunk_file.read_bytes())
-                    
                     if actual_hash != expected_hash:
                         log_event(
                             NODE_ID,
@@ -121,12 +133,9 @@ async def scrubbing_loop():
                             expected_hash=expected_hash,
                             actual_hash=actual_hash,
                         )
-                        # Apaga o bloco corrompido do disco
-                        delete_chunk_from_disk(disk_id, chunk_id)
-                        
                         # Avisa o controlador para ele disparar a re-replicação
                         try:
-                            await client.post(
+                            reported = await client.post(
                                 f"{CONTROLLER_URL}/cluster/report-corruption",
                                 json={
                                     "chunk_id": chunk_id,
@@ -135,5 +144,7 @@ async def scrubbing_loop():
                                     "detected_by": "scrubbing",
                                 },
                             )
+                            reported.raise_for_status()
+                            delete_chunk_from_disk(disk_id, chunk_id)
                         except Exception as exc:
                             log_event(NODE_ID, "REPORT_CORRUPTION_FAILED", level="ERROR", error=str(exc))

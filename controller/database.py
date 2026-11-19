@@ -17,6 +17,17 @@ def get_connection() -> sqlite3.Connection:
     return conn
 
 
+def accounted_disk_usage(conn, node_id, disk_id, reported_used):
+    """Inclui reservas e gravações confirmadas antes do próximo heartbeat."""
+    row = conn.execute(
+        """SELECT COALESCE(SUM(CASE WHEN r.status='ACTIVE' THEN c.size ELSE 0 END),0) AS active,
+                  COALESCE(SUM(CASE WHEN r.status='PENDING' THEN c.size ELSE 0 END),0) AS pending
+           FROM chunk_replicas r JOIN chunks c ON c.chunk_id=r.chunk_id
+           WHERE r.node_id=? AND r.disk_id=?""", (node_id, disk_id)
+    ).fetchone()
+    return max(reported_used, row["active"]) + row["pending"]
+
+
 def init_db() -> None:
     """
     RF10 - Persistência e recuperação de metadados.
@@ -88,55 +99,44 @@ def init_db() -> None:
                 expires_at TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS write_sessions (
+                file_id TEXT PRIMARY KEY REFERENCES files(file_id) ON DELETE CASCADE,
+                target_path TEXT UNIQUE NOT NULL,
+                write_quorum INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS chunk_garbage (
+                chunk_id TEXT NOT NULL,
+                node_url TEXT NOT NULL,
+                disk_id TEXT NOT NULL,
+                not_before TEXT NOT NULL,
+                PRIMARY KEY(chunk_id, node_url, disk_id)
+            );
             CREATE INDEX IF NOT EXISTS idx_chunks_file_id ON chunks(file_id);
             CREATE INDEX IF NOT EXISTS idx_replicas_chunk_id ON chunk_replicas(chunk_id);
             CREATE INDEX IF NOT EXISTS idx_replicas_node_id ON chunk_replicas(node_id);
             CREATE INDEX IF NOT EXISTS idx_files_state ON files(state);
             """
         )
+        if "public_url" not in {r[1] for r in conn.execute("PRAGMA table_info(storage_nodes)")}:
+            conn.execute("ALTER TABLE storage_nodes ADD COLUMN public_url TEXT")
         # Garante que o diretório raiz exista
         conn.execute(
             "INSERT OR IGNORE INTO directories (path, created_at) VALUES ('/', ?)",
             (now_iso,),
         )
 
-        # RF10 + Tolerância a falhas: limpa locks expirados e desfaz ou conclui escritas
-        # interrompidas caso o controlador tenha caído no meio de uma gravação
-        conn.execute("DELETE FROM file_locks WHERE expires_at <= ?", (now_iso,))
-        writing_files = conn.execute(
-            "SELECT file_id, path, replication_factor FROM files WHERE state = 'EM_ESCRITA'"
-        ).fetchall()
-        for wf in writing_files:
-            chunk_rows = conn.execute(
-                "SELECT chunk_id FROM chunks WHERE file_id = ?", (wf["file_id"],)
-            ).fetchall()
-            if not chunk_rows:
-                conn.execute("DELETE FROM files WHERE file_id = ?", (wf["file_id"],))
-                conn.execute("DELETE FROM file_locks WHERE path = ?", (wf["path"],))
-                continue
-
-            # Se todos os chunks têm pelo menos 1 réplica ACTIVE, promove a SUB_REPLICADO/INTEGRO;
-            # caso contrário, desfaz a escrita incompleta.
-            active_per_chunk = [
-                conn.execute(
-                    "SELECT COUNT(*) FROM chunk_replicas WHERE chunk_id = ? AND status = 'ACTIVE'",
-                    (c["chunk_id"],),
-                ).fetchone()[0]
-                for c in chunk_rows
-            ]
-            if all(cnt >= wf["replication_factor"] for cnt in active_per_chunk):
-                conn.execute(
-                    "UPDATE files SET state = 'INTEGRO', updated_at = ? WHERE file_id = ?",
-                    (now_iso, wf["file_id"]),
-                )
-            elif all(cnt >= 1 for cnt in active_per_chunk):
-                conn.execute(
-                    "UPDATE files SET state = 'SUB_REPLICADO', updated_at = ? WHERE file_id = ?",
-                    (now_iso, wf["file_id"]),
-                )
-            else:
-                conn.execute("DELETE FROM files WHERE file_id = ?", (wf["file_id"],))
-            conn.execute("DELETE FROM file_locks WHERE path = ?", (wf["path"],))
+        # Migra escritas de versões anteriores sem destruir sessões ativas.
+        from common.config import load_config
+        from controller.write_manager import expire_writes
+        configured_w = max(1, int(load_config().get("write_quorum", 2)))
+        for f in conn.execute("SELECT file_id, path, replication_factor FROM files WHERE state='EM_ESCRITA'").fetchall():
+            allocated = conn.execute("SELECT MIN(n) FROM (SELECT COUNT(*) n FROM chunk_replicas r JOIN chunks c ON c.chunk_id=r.chunk_id WHERE c.file_id=? GROUP BY c.chunk_id)", (f["file_id"],)).fetchone()[0]
+            conn.execute("INSERT OR IGNORE INTO write_sessions VALUES (?, ?, ?)",
+                         (f["file_id"], f["path"], max(1, min(configured_w, f["replication_factor"], allocated or 1))))
+        expire_writes(conn)
+        # Uma cópia em trânsito não é prova de persistência após reinício.
+        conn.execute("DELETE FROM chunk_replicas WHERE status='PENDING' AND chunk_id IN (SELECT c.chunk_id FROM chunks c JOIN files f ON f.file_id=c.file_id WHERE f.state!='EM_ESCRITA')")
+        conn.execute("DELETE FROM file_locks WHERE expires_at<=?", (now_iso,))
 
     conn.close()
     log_event("controller", "DB_INITIALIZED", target_id=DB_PATH)

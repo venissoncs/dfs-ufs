@@ -1,0 +1,9 @@
+# Somente para demonstração local. O socket concede controle do Docker ao controlador.
+services:
+  controller:
+    ports: !override
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - DFS_DEMO_DOCKER=1

@@ -129,6 +129,11 @@ storage:
 
         # 4. Testa stat via CLI (--json)
         stat_json = json.loads(run_cli("stat", "/equipe4/testes/dados.bin", "--json", env=base_env).stdout)
+        # W=2 confirma a escrita; a terceira cópia é concluída em background.
+        deadline = time.monotonic() + 30
+        while stat_json["state"] != "INTEGRO" and time.monotonic() < deadline:
+            time.sleep(0.5)
+            stat_json = httpx.get("http://127.0.0.1:18000/files/metadata", params={"path": "/equipe4/testes/dados.bin"}).json()
         assert stat_json["state"] == "INTEGRO"
         assert stat_json["chunks_count"] == 4
         assert stat_json["encrypted"] is True
@@ -142,6 +147,20 @@ storage:
         run_cli("get", "/equipe4/testes/dados.bin", str(dst_file), env=base_env)
         assert dst_file.read_bytes() == original_bytes
         print("   [OK] CLI get baixou, validou SHA-256 e decifrou AES-256-GCM com 100% de fidelidade.")
+
+        # Exercita o JavaScript real do painel com WebCrypto/fetch e um DOM mínimo.
+        node_binary = os.getenv("NODE_BINARY") or shutil.which("node")
+        if node_binary:
+            browser = subprocess.run([node_binary, str(REPO_DIR / "experiments/test_browser_transfers.cjs"), "http://127.0.0.1:18000"],
+                                     cwd=REPO_DIR, capture_output=True, text=True, encoding="utf-8", timeout=90)
+            assert browser.returncode == 0, browser.stdout + browser.stderr
+            print(browser.stdout.strip())
+            browser_copy = TMP_DIR / "browser_copy.bin"
+            run_cli("get", "/browser/direct.bin", str(browser_copy), env=base_env)
+            assert browser_copy.read_bytes() == bytes(i % 256 for i in range(8192))
+            print("   [OK] CLI decifrou o arquivo produzido pelo WebCrypto do painel.")
+        else:
+            print("   [SKIP] Node.js ausente: teste do JavaScript do painel não executado.")
 
         # 6. Corrompe 1 réplica no disco e lê via CLI (deve fazer fallback transparente e reparar)
         first_chunk = stat_json["chunks"][0]
@@ -170,6 +189,31 @@ storage:
                     break
         assert recovered, "Arquivo não restaurou 3 réplicas fora do node1 a tempo"
         print("   [OK] Falha do node1 detectada e todas as réplicas restauradas em nós vivos.")
+
+        # Falha de disco isolado: a pasta some, mas o processo e o outro disco continuam vivos.
+        disk_rep = cur_stat["chunks"][0]["replicas"][0]
+        disk_dir = TMP_DIR / f"{disk_rep['node_id']}_{disk_rep['disk_id']}"
+        offline_dir = disk_dir.with_name(disk_dir.name + "_offline")
+        assert disk_dir.resolve().is_relative_to(TMP_DIR.resolve())
+        assert offline_dir.resolve().is_relative_to(TMP_DIR.resolve())
+        disk_dir.rename(offline_dir)
+        deadline = time.monotonic() + 30
+        disk_recovered = False
+        while time.monotonic() < deadline:
+            time.sleep(0.5)
+            disk_meta = httpx.get("http://127.0.0.1:18000/files/metadata", params={"path": "/equipe4/testes/dados.bin"}).json()
+            has_failed_disk = any(r["node_id"] == disk_rep["node_id"] and r["disk_id"] == disk_rep["disk_id"]
+                                  for c in disk_meta["chunks"] for r in c["replicas"])
+            if disk_meta["state"] == "INTEGRO" and not has_failed_disk:
+                disk_recovered = True
+                break
+        assert disk_recovered, "Falha isolada de disco não foi reparada"
+        assert not disk_dir.exists(), "O storage recriou indevidamente o disco perdido"
+        disk_download = TMP_DIR / "after_disk_failure.bin"
+        run_cli("get", "/equipe4/testes/dados.bin", str(disk_download), env=base_env)
+        assert disk_download.read_bytes() == original_bytes
+        offline_dir.rename(disk_dir)
+        print("   [OK] Disco perdido detectado sem recriar pasta; réplicas restauradas e conteúdo preservado.")
 
         # 8. Testa mv, rm e rmdir via CLI
         run_cli("mv", "/equipe4/testes/dados.bin", "/equipe4/dados_movidos.bin", env=base_env)

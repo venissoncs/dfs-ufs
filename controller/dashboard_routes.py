@@ -10,22 +10,19 @@ Inclui os 5 diferenciais de demonstração em tela única (100vh zero-scroll):
 from datetime import datetime, timezone
 import json
 from pathlib import Path
-import urllib.parse
-import uuid
 import yaml
 
-from fastapi import APIRouter, Header, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, Response
+from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi.responses import HTMLResponse, FileResponse
 import httpx
 from pydantic import BaseModel
 
 from common.config import load_config, set_runtime_override
-from common.crypto_hash import compute_sha256, decrypt_aes_gcm, encrypt_aes_gcm
+from common.crypto_hash import compute_sha256
 from common.logger import log_event
-from common.schemas import AllocateFileRequest, ChunkSpec
 from controller.database import get_connection
 from controller.failure_manager import refresh_file_states, request_repair_scan
-from controller.metadata_routes import allocate_file, get_file_metadata
+from controller import demo_docker
 
 router = APIRouter(tags=["Web Dashboard"])
 
@@ -43,6 +40,8 @@ def dashboard_get_settings():
         "placement_policy": str(cfg.get("storage", {}).get("placement_policy", "most_free_space")),
         "replication_factor": int(cfg.get("replication_factor", 3)),
         "write_quorum": int(cfg.get("write_quorum", 2)),
+        "chunk_size_bytes": int(cfg.get("chunk_size_bytes", 4 * 1024 * 1024)),
+        "docker_demo_enabled": demo_docker.enabled(),
     }
 
 
@@ -112,6 +111,7 @@ async def dashboard_scrub_now():
         conn.close()
 
     checked = 0
+    unavailable = 0
     corrupted = []
     async with httpx.AsyncClient(timeout=10.0) as client:
         for rep in replicas:
@@ -126,8 +126,10 @@ async def dashboard_scrub_now():
                 elif r.status_code == 200:
                     if compute_sha256(r.content) != rep["hash"]:
                         corrupted.append(f"{rep['node_id']}/{rep['disk_id']} ({rep['chunk_id'][:8]})")
+                else:
+                    unavailable += 1
             except Exception:
-                pass
+                unavailable += 1
 
     log_event(
         "controller",
@@ -141,6 +143,7 @@ async def dashboard_scrub_now():
         "checked_replicas": checked,
         "corrupted_found": len(corrupted),
         "corrupted_details": corrupted,
+        "unavailable": unavailable,
     }
 
 
@@ -210,6 +213,8 @@ def dashboard_reset_demo():
 @router.get("/dashboard/logs")
 def dashboard_recent_logs(limit: int = Query(35, ge=5, le=200)):
     """Retorna os últimos eventos estruturados (JSON) do controlador e dos nós."""
+    if demo_docker.enabled():
+        return {"events": demo_docker.recent_events(limit)}
     repo_dir = Path(__file__).resolve().parent.parent
     data_dir = repo_dir / "runtime_data"
     events = []
@@ -232,120 +237,9 @@ def dashboard_recent_logs(limit: int = Query(35, ge=5, le=200)):
     return {"events": events[:limit]}
 
 
-@router.post("/dashboard/upload")
-async def dashboard_upload_file(
-    request: Request,
-    x_filename: str = Header(..., alias="X-Filename"),
-    x_remote_dir: str = Header("/", alias="X-Remote-Dir"),
-    x_replication: int = Header(3, alias="X-Replication"),
-):
-    """Envia um arquivo diretamente pela Interface Web."""
-    cfg = load_config()
-    chunk_size = int(cfg.get("chunk_size_bytes", 4 * 1024 * 1024))
-    enc_cfg = cfg.get("encryption", {})
-    enc_enabled = bool(enc_cfg.get("enabled", False))
-    key_hex = enc_cfg.get("key_hex", "")
-
-    raw_bytes = await request.body()
-    file_hash = compute_sha256(raw_bytes)
-    decoded_name = urllib.parse.unquote(x_filename)
-    clean_dir = "/" if x_remote_dir.strip() == "/" else "/" + x_remote_dir.strip().strip("/")
-    remote_path = f"{'' if clean_dir == '/' else clean_dir}/{decoded_name}"
-
-    chunks_payload = []
-    chunks_spec = []
-    for idx, offset in enumerate(range(0, max(1, len(raw_bytes)), chunk_size)):
-        part = raw_bytes[offset : offset + chunk_size]
-        if enc_enabled:
-            part = encrypt_aes_gcm(part, key_hex)
-        cid = str(uuid.uuid4())
-        chash = compute_sha256(part)
-        chunks_payload.append((cid, chash, part))
-        chunks_spec.append(ChunkSpec(index=idx, chunk_id=cid, size=len(part), hash=chash))
-
-    alloc_res = allocate_file(
-        AllocateFileRequest(
-            path=remote_path,
-            size=len(raw_bytes),
-            file_hash=file_hash,
-            encrypted=enc_enabled,
-            replication_factor=x_replication,
-            chunks=chunks_spec,
-        )
-    )
-
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        for cid, chash, data in chunks_payload:
-            targets = alloc_res.allocations.get(cid, [])
-            for t in targets:
-                resp = await client.put(
-                    f"{t.url}/chunks/{cid}",
-                    content=data,
-                    headers={"X-Disk-Id": t.disk_id, "X-Expected-Hash": chash},
-                )
-                resp.raise_for_status()
-
-    return {"status": "uploaded", "path": remote_path, "chunks": len(chunks_payload), "encrypted": enc_enabled}
-
-
-@router.get("/dashboard/download")
-async def dashboard_download_file(path: str = Query(..., description="Caminho do arquivo no DFS")):
-    """Baixa um arquivo pelo navegador validando o SHA-256 de cada bloco e fazendo fallback automático."""
-    cfg = load_config()
-    key_hex = cfg.get("encryption", {}).get("key_hex", "")
-    meta = get_file_metadata(path=path, include_writing=False)
-    encrypted = bool(meta.get("encrypted", False))
-    assembled = bytearray()
-
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        for chunk in sorted(meta.get("chunks", []), key=lambda c: c["index"]):
-            chunk_id = chunk["chunk_id"]
-            expected_hash = chunk["hash"]
-            downloaded = None
-
-            for rep in chunk.get("replicas", []):
-                try:
-                    r = await client.get(
-                        f"{rep['url']}/chunks/{chunk_id}",
-                        params={"disk_id": rep["disk_id"]},
-                    )
-                    if r.status_code != 200:
-                        continue
-                    actual_hash = compute_sha256(r.content)
-                    if actual_hash != expected_hash:
-                        await client.post(
-                            "http://127.0.0.1:8000/cluster/report-corruption",
-                            json={
-                                "chunk_id": chunk_id,
-                                "node_id": rep["node_id"],
-                                "disk_id": rep["disk_id"],
-                                "detected_by": "web_download",
-                            },
-                        )
-                        continue
-                    downloaded = r.content
-                    break
-                except Exception:
-                    continue
-
-            if downloaded is None:
-                raise HTTPException(
-                    status_code=503,
-                    detail=f"Nenhuma réplica íntegra disponível para o bloco {chunk_id}.",
-                )
-
-            if encrypted:
-                downloaded = decrypt_aes_gcm(downloaded, key_hex)
-            assembled.extend(downloaded)
-
-    filename = path.rstrip("/").split("/")[-1] or "arquivo.bin"
-    return Response(
-        content=bytes(assembled),
-        media_type="application/octet-stream",
-        headers={
-            "Content-Disposition": f"attachment; filename*=UTF-8''{urllib.parse.quote(filename)}"
-        },
-    )
+@router.get("/dashboard/transfers.js")
+def dashboard_transfers_script():
+    return FileResponse(Path(__file__).parent / "static" / "transfers.js", media_type="application/javascript")
 
 
 @router.post("/dashboard/undrain/{node_id}")
@@ -370,6 +264,17 @@ def dashboard_undrain_node(node_id: str):
     log_event("controller", "NODE_REACTIVATED", target_id=node_id)
     request_repair_scan()
     return {"status": "reactivated", "node_id": node_id, "state": "VIVO"}
+
+
+@router.post("/dashboard/demo/nodes/{node_id}/{operation}")
+def dashboard_demo_node(node_id: str, operation: str, request: Request):
+    if request.headers.get("X-DFS-Demo") != "1":
+        raise HTTPException(403, "Use os controles do painel para esta ação.")
+    if operation not in {"stop", "start"}:
+        raise HTTPException(400, "Ação inválida.")
+    result = demo_docker.action(node_id, operation)
+    log_event("controller", "DEMO_CONTAINER_" + operation.upper(), target_id=node_id)
+    return result
 
 
 @router.post("/dashboard/simulate-node-failure/{node_id}")
@@ -397,11 +302,35 @@ def dashboard_simulate_node_failure(node_id: str):
 
 @router.post("/dashboard/simulate-corruption")
 def dashboard_simulate_corruption(
+    request: Request,
     chunk_id: str = Query(...),
     node_id: str = Query(...),
     disk_id: str = Query(...),
 ):
     """Adultera os bytes do arquivo `.chunk` diretamente no disco local para demonstração."""
+    if demo_docker.enabled():
+        if request.headers.get("X-DFS-Demo") != "1":
+            raise HTTPException(403, "Use os controles do painel para esta ação.")
+        conn = get_connection()
+        try:
+            replica = conn.execute(
+                "SELECT 1 FROM chunk_replicas WHERE chunk_id=? AND node_id=? AND disk_id=? AND status='ACTIVE'",
+                (chunk_id, node_id, disk_id),
+            ).fetchone()
+            if not replica:
+                raise HTTPException(404, "Réplica ativa não encontrada.")
+            count = conn.execute(
+                "SELECT COUNT(*) FROM chunk_replicas r JOIN storage_nodes n ON n.node_id=r.node_id "
+                "WHERE r.chunk_id=? AND r.status='ACTIVE' AND n.state='VIVO'", (chunk_id,),
+            ).fetchone()[0]
+            if count < 2:
+                raise HTTPException(409, "Aguarde pelo menos duas réplicas vivas antes de corromper uma cópia.")
+        finally:
+            conn.close()
+        demo_docker.action(node_id, "corrupt", chunk_id, disk_id)
+        log_event("controller", "DEMO_CORRUPTION_INJECTED", target_id=chunk_id,
+                  node_id=node_id, disk_id=disk_id)
+        return {"status": "corrupted", "message": "Réplica física alterada no volume Docker. Baixe o arquivo ou execute a verificação de integridade para acompanhar a detecção e o reparo."}
     repo_dir = Path(__file__).resolve().parent.parent
     candidate_paths = [
         repo_dir / "runtime_data" / f"{node_id}_{disk_id}" / f"{chunk_id}.chunk",
@@ -542,13 +471,28 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     .section-title { font-size: 1.12rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; }
     .section-hint { font-size: 0.85rem; color: var(--muted); }
 
-    /* 5 Máquinas Responsivas */
+    /* Os cinco nós ficam visíveis, sem rolagem horizontal. */
     .nodes-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: clamp(12px, 1.1vw, 20px);
+      padding: 4px;
     }
-    @media (max-width: 1400px) { .nodes-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); } }
+    .nodes-grid > .node-box { min-width: 0; overflow-wrap: anywhere; }
+    .node-box .badge {
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+    .node-box .badge .dot { flex-shrink: 0; }
+    .nodes-grid .btn { min-width: 0; white-space: normal; }
+    @media (max-width: 1100px) {
+      .nodes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .nodes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     .node-box {
       background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px;
       padding: 15px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
@@ -623,9 +567,26 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     }
     .collapse-btn:hover { background: rgba(56, 189, 248, 0.24); }
 
+    /* Uma única rolagem no histórico, com aparência consistente no tema escuro. */
+    html {
+      color-scheme: dark;
+      scrollbar-color: #475569 #0d1526;
+    }
+    *::-webkit-scrollbar { width: 10px; height: 10px; }
+    *::-webkit-scrollbar-track { background: #0d1526; }
+    *::-webkit-scrollbar-thumb {
+      background: #475569;
+      border: 2px solid #0d1526;
+      border-radius: 10px;
+    }
+    *::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
     /* Gaveta Retrátil Fixa no Rodapé para o Registro de Atividades */
     .viewport {
       padding-bottom: 90px; /* espaço para a barra retrátil fixa */
+    }
+    body:has(.events-drawer:not(.collapsed)) .viewport {
+      padding-bottom: calc(min(42vh, 360px) + 100px);
     }
     .events-drawer {
       position: fixed;
@@ -663,8 +624,11 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       border-radius: 8px;
     }
     .events-drawer-body {
-      max-height: 320px;
+      max-height: min(42vh, 360px);
       overflow-y: auto;
+      overscroll-behavior-y: contain;
+      scrollbar-gutter: stable;
+      scrollbar-color: #475569 #0d1526;
       padding: 12px clamp(16px, 2vw, 40px) 18px;
       border-top: 1px solid var(--border);
     }
@@ -715,14 +679,19 @@ DASHBOARD_HTML = """<!DOCTYPE html>
 
     /* Feed de Atividades Humanizado em 2 Colunas no Rodapé */
     .feed-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 10px;
-      max-height: 320px; overflow-y: auto; padding-right: 6px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 10px;
     }
     .feed-item {
       background: var(--card-inner); border: 1px solid var(--border); border-radius: 9px;
       padding: 10px 14px; font-size: 0.86rem; display: flex; gap: 10px; align-items: flex-start;
     }
     .feed-time { color: var(--muted); font-size: 0.78rem; font-family: monospace; white-space: nowrap; margin-top: 2px; }
+    .feed-item > div { min-width: 0; overflow-wrap: anywhere; }
+    .feed-item.raw-log {
+      font-family: monospace;
+      font-size: 0.78rem;
+    }
+    .raw-log > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 
     /* Modal amigável */
     .modal-backdrop {
@@ -755,7 +724,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
         <div class="brand-icon">🗄️</div>
         <div>
           <h1>DFS-UFS • Central de Armazenamento Distribuído</h1>
-          <p>Clique em qualquer arquivo para inspecionar suas cópias nos discos e simular falhas ao vivo</p>
+          <p>Inspecione as réplicas, confira os hashes e acompanhe falhas reais na demonstração</p>
         </div>
       </div>
 
@@ -777,14 +746,22 @@ DASHBOARD_HTML = """<!DOCTYPE html>
           🛡️ Verificar Integridade Agora
         </button>
 
-        <button class="btn btn-primary" onclick="resetDemo()" title="Religa todas as 5 máquinas e restaura os arquivos de apresentação">
-          🔄 Restaurar Demo
+        <button id="demo-create-btn" class="btn btn-primary" onclick="createDemoFile()" title="Gera e envia um arquivo de 5 MiB pelo navegador, com três réplicas">
+          📄 Criar arquivo de demonstração
         </button>
 
         <a href="/docs" target="_blank" class="btn">API Docs</a>
       </div>
     </div>
 
+    <div class="card" style="padding:10px 16px; flex-shrink:0;">
+      <div id="demo-mode">Carregando modo da demonstração...</div>
+      <label style="display:block; margin-top:6px;">Chave AES do cliente (encryption.key_hex no config.yaml):
+        <input id="client-key" type="password" autocomplete="off" placeholder="64 caracteres hexadecimais" style="width:min(100%,540px); padding:6px;" />
+      </label>
+      <div style="font-size:0.85rem; margin-top:5px;">1. Crie o arquivo → 2. Aguarde Íntegro e 3 cópias por bloco → 3. Baixe → 4. Derrube uma máquina destacada → 5. Aguarde o reparo e baixe → 6. Religue → 7. Corrompa uma réplica, verifique a integridade e baixe novamente.</div>
+      <pre id="integrity-result" style="white-space:pre-wrap; overflow-wrap:anywhere; font-size:0.78rem; margin:6px 0 0;">Os hashes do original e do download aparecerão aqui. Mantenha esta aba aberta durante o ensaio.</pre>
+    </div>
     <!-- Linha 2: 4 Cards Explicativos (Retrátil) -->
     <div id="section-kpis" class="card" style="padding:12px 18px;">
       <div class="section-header" style="margin-bottom:10px;">
@@ -834,7 +811,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       <div class="section-header">
         <div>
           <div class="section-title">🖥️ Máquinas do Cluster (5 Nós com 2 Discos cada)</div>
-          <div class="section-hint">💡 Borda azul = guarda cópia do arquivo selecionado • Botão <b>"⚠️ Falhar Disco"</b> simula que apenas aquele disco queimou</div>
+          <div class="section-hint">💡 Borda azul = guarda cópia do arquivo selecionado • Derrubar para o contêiner real; Religar inicia o contêiner</div>
         </div>
         <button class="collapse-btn" onclick="toggleSection('section-nodes', this)">🔼 Recolher Máquinas</button>
       </div>
@@ -975,7 +952,8 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       btn.onclick = async () => {
         const val = inp.value;
         closeModal();
-        await onConfirm(val);
+        try { await onConfirm(val); }
+        catch (err) { showToast(`Erro: ${err.message}`); }
       };
       document.getElementById("modal").style.display = "flex";
     }
@@ -1010,6 +988,9 @@ DASHBOARD_HTML = """<!DOCTYPE html>
           btn.className = "btn";
         }
         document.getElementById("policy-select").value = currentSettings.placement_policy;
+        document.getElementById("demo-mode").textContent = currentSettings.docker_demo_enabled
+          ? "Demonstração Docker: Derrubar/Religar controla os contêineres reais."
+          : "Controle Docker desabilitado. Inicie com o arquivo docker-compose.demo.yml para usar Derrubar/Religar.";
       } catch (e) {}
     }
 
@@ -1044,12 +1025,14 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     }
 
     async function runScrubNow() {
-      const res = await fetch("/dashboard/scrub-now", { method: "POST" });
+      const res = await checkedFetch("/dashboard/scrub-now", { method: "POST" });
       const data = await res.json();
       if (data.corrupted_found > 0) {
-        showToast(`🛡️ Scrubbing concluiu: ${data.corrupted_found} cópia(s) corrompida(s) detectada(s) em [${data.corrupted_details.join(', ')}] e substituída(s) automaticamente!`);
+        showToast(`🛡️ ${data.corrupted_found} réplica(s) corrompida(s) detectada(s). Reparo solicitado; acompanhe até Íntegro e três cópias por bloco.`);
+      } else if (data.unavailable > 0) {
+        showToast(`Verificação parcial: ${data.unavailable} réplica(s) indisponível(is). Consulte as atividades.`);
       } else {
-        showToast(`🛡️ Verificação concluída: todas as ${data.checked_replicas} cópias nos discos estão 100% íntegras (SHA-256 OK)!`);
+        showToast(`🛡️ Verificação concluída: SHA-256 confere nas ${data.checked_replicas} réplicas verificadas.`);
       }
       fetchStatus();
       fetchLogs();
@@ -1137,7 +1120,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
               <div style="margin-top:10px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.84rem; color:var(--muted);">
                   <span>💿 <b style="color:#f1f5f9;">${friendlyDisk}</b> (${formatBytes(d.used_bytes)})</span>
-                  <button class="btn-disk-fail" title="Simular falha isolada apenas do ${friendlyDisk} mantendo a máquina ligada" onclick="triggerDiskFail('${n.node_id}', '${d.disk_id}')">⚠️ Falhar Disco</button>
+                  <span style="font-size:0.75rem;">${d.disk_id}</span>
                 </div>
                 <div class="bar-bg"><div class="bar-fill" style="width:${Math.max(4, pct)}%; background:${color};"></div></div>
               </div>
@@ -1149,7 +1132,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
             actionBtn = `
               <div style="display:flex; gap:8px; margin-top:8px;">
                 <button class="btn btn-drain" style="flex:1;" title="Move todas as cópias desta máquina para outras antes de desligá-la" onclick="triggerDrain('${n.node_id}')">🔄 Esvaziar</button>
-                <button class="btn btn-danger" style="flex:1;" title="Simula que esta máquina inteira caiu de repente" onclick="triggerKillNode('${n.node_id}')">💥 Derrubar</button>
+                <button class="btn btn-danger" style="flex:1;" title="Para o contêiner real; aguarda detecção por heartbeat" onclick="triggerKillNode('${n.node_id}')">💥 Derrubar</button>
               </div>
             `;
           } else {
@@ -1208,7 +1191,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
 
       const files = data.files || [];
       files.forEach(f => {
-        const dlUrl = `/dashboard/download?path=${encodeURIComponent(f.path)}`;
+
         const isSel = inspectedFile === f.path ? "selected-row" : "";
         const encBadge = f.encrypted ? `<span title="Cifrado com AES-256-GCM" style="color:var(--amber); font-size:0.7rem;">🔒 AES</span>` : "";
         rows.push(`
@@ -1218,7 +1201,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
             <td><code>${f.replication_factor}x</code></td>
             <td>${badgeState(f.state)}</td>
             <td style="text-align:right; display:flex; gap:5px; justify-content:flex-end;" onclick="event.stopPropagation();">
-              <a class="btn btn-success" href="${dlUrl}" title="Baixar arquivo validando integridade SHA-256">⬇️ Baixar</a>
+              <button class="btn btn-success" onclick="downloadFile('${f.path}')" title="Baixar arquivo validando integridade SHA-256">⬇️ Baixar</button>
               <button class="btn" onclick="openRenameModal('${f.path}')" title="Renomear ou mover arquivo">✏️</button>
               <button class="btn btn-danger" onclick="openDeleteFileModal('${f.path}')" title="Excluir arquivo">🗑️</button>
             </td>
@@ -1271,7 +1254,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
           <div class="rep-row">
             <span>✅ Cópia íntegra em <b>${r.node_id}</b> (${r.disk_id.replace('disk', 'Disco ')})</span>
             <button class="btn btn-warn" style="padding:4px 10px; font-size:0.78rem;" title="Estraga propositalmente esta cópia no disco para testar a recuperação" onclick="corruptReplica('${c.chunk_id}', '${r.node_id}', '${r.disk_id}')">
-              ⚡ Corromper Disco
+              ⚡ Corromper Réplica
             </button>
           </div>
         `).join("");
@@ -1371,7 +1354,8 @@ DASHBOARD_HTML = """<!DOCTYPE html>
         const html = events.map(ev => {
           const t = (ev.timestamp || "").split("T")[1]?.slice(0, 8) || "";
           if (showRawLogs) {
-            return `<div class="feed-item" style="font-family:monospace; font-size:0.65rem; word-break:break-all;"><span class="feed-time">[${t}]</span> <span>${JSON.stringify(ev)}</span></div>`;
+            const raw = JSON.stringify(ev).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            return `<div class="feed-item raw-log"><span class="feed-time">[${t}]</span> <span>${raw}</span></div>`;
           }
           return `
             <div class="feed-item">
@@ -1386,17 +1370,17 @@ DASHBOARD_HTML = """<!DOCTYPE html>
 
     function corruptReplica(chunkId, nodeId, diskId) {
       openModal({
-        title: "⚡ Simular Corrupção Física no Disco",
+        title: "⚡ Corromper uma réplica física",
         desc: `Isso vai adulterar os bytes gravados no ${diskId.replace('disk','Disco ')} da máquina ${nodeId}. Depois clique no botão '🛡️ Verificar Integridade Agora' lá no topo (ou em 'Baixar') para ver o sistema detectar o erro por SHA-256 e recriar a cópia saudável imediatamente!`,
-        confirmText: "Sim, Corromper Disco",
+        confirmText: "Corromper esta réplica",
         confirmClass: "btn-warn",
         onConfirm: async () => {
-          const res = await fetch(`/dashboard/simulate-corruption?chunk_id=${encodeURIComponent(chunkId)}&node_id=${encodeURIComponent(nodeId)}&disk_id=${encodeURIComponent(diskId)}`, { method: "POST" });
+          const res = await fetch(`/dashboard/simulate-corruption?chunk_id=${encodeURIComponent(chunkId)}&node_id=${encodeURIComponent(nodeId)}&disk_id=${encodeURIComponent(diskId)}`, { method: "POST", headers: {"X-DFS-Demo": "1"} });
           const data = await res.json();
           if (res.ok) {
             showToast(data.message);
             fetchLogs();
-          }
+          } else { throw new Error(data.detail || "Falha ao corromper réplica."); }
         }
       });
     }
@@ -1418,40 +1402,6 @@ DASHBOARD_HTML = """<!DOCTYPE html>
           }
         }
       });
-    }
-
-    async function uploadFile(ev) {
-      ev.preventDefault();
-      const fileInput = document.getElementById("upload-input");
-      const nInput = document.getElementById("upload-n");
-      const btn = document.getElementById("upload-btn");
-      if (!fileInput.files.length) return;
-
-      const f = fileInput.files[0];
-      btn.disabled = true;
-      btn.textContent = "Salvando...";
-      try {
-        const res = await fetch("/dashboard/upload", {
-          method: "POST",
-          headers: {
-            "X-Filename": encodeURIComponent(f.name),
-            "X-Remote-Dir": currentDir,
-            "X-Replication": String(nInput.value || 3),
-          },
-          body: await f.arrayBuffer(),
-        });
-        const data = await res.json();
-        if (res.ok) {
-          fileInput.value = "";
-          showToast(`Arquivo '${data.path}' salvo (${data.encrypted ? '🔒 Cifrado AES-256' : 'Texto claro'})!`);
-          await loadDirectory(currentDir);
-          await inspectFile(data.path);
-          await fetchLogs();
-        }
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Enviar";
-      }
     }
 
     function openRenameModal(oldPath) {
@@ -1552,21 +1502,24 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     }
 
     async function triggerUndrain(nodeId) {
-      await fetch(`/dashboard/undrain/${nodeId}`, { method: "POST" });
-      showToast(`Máquina ${nodeId} religada e pronta para receber dados!`);
-      fetchStatus();
-      fetchLogs();
+      try {
+        const node = clusterNodesCache.find(n => n.node_id === nodeId);
+        await checkedFetch(node?.state === "ESVAZIANDO" ? `/dashboard/undrain/${nodeId}` :
+          `/dashboard/demo/nodes/${nodeId}/start`, { method: "POST", headers: {"X-DFS-Demo": "1"} });
+        showToast(`Inicialização solicitada para ${nodeId}. Aguarde o registro e os heartbeats.`);
+        fetchStatus(); fetchLogs();
+      } catch (err) { showToast(`Erro: ${err.message}`); }
     }
 
     function triggerKillNode(nodeId) {
       openModal({
-        title: `💥 Simular Queda da Máquina (${nodeId})`,
-        desc: `A máquina '${nodeId}' ficará Offline imediatamente. Observe o mapa de discos e o painel de atividades: o sistema vai detectar a falha e criar novas cópias nas máquinas restantes automaticamente!`,
+        title: `💥 Parar o contêiner de ${nodeId}`,
+        desc: `O contêiner de '${nodeId}' será parado de verdade. Aguarde a ausência de heartbeats: Online → Suspeito → Offline. O reparo ocorrerá nos nós restantes. Antes de continuar, confirme três cópias por bloco do arquivo selecionado.`,
         confirmText: "Derrubar Máquina Agora",
         confirmClass: "btn-danger",
         onConfirm: async () => {
-          await fetch(`/dashboard/simulate-node-failure/${nodeId}`, { method: "POST" });
-          showToast(`Máquina ${nodeId} caiu! Auto-recuperação em andamento...`);
+          await checkedFetch(`/dashboard/demo/nodes/${nodeId}/stop`, { method: "POST", headers: {"X-DFS-Demo": "1"} });
+          showToast(`Contêiner ${nodeId} parado. Aguarde a detecção pelos heartbeats.`);
           fetchStatus();
           fetchLogs();
         }
@@ -1584,6 +1537,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       if (inspectedFile) inspectFile(inspectedFile);
     }, 2000);
   </script>
+<script src="/dashboard/transfers.js"></script>
 </body>
 </html>
 """

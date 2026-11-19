@@ -36,7 +36,7 @@ import httpx
 
 from common.config import load_config
 from common.logger import log_event
-from controller.database import get_connection
+from controller.database import get_connection, accounted_disk_usage
 
 # Estados de nó (strings iguais às de common.schemas.NodeState)
 ALIVE, SUSPECT, DEAD, DRAINING = "VIVO", "SUSPEITO", "MORTO", "ESVAZIANDO"
@@ -208,7 +208,7 @@ def _pick_target(conn, chunk_id: str, size: int, reserved: Dict[tuple, int]) -> 
         key = (c["node_id"], c["disk_id"])
         if key in used_disks or c["total_bytes"] <= 0:
             continue
-        projected = c["used_bytes"] + reserved.get(key, 0) + size
+        projected = accounted_disk_usage(conn, *key, c["used_bytes"]) + reserved.get(key, 0) + size
         if projected * 100.0 / c["total_bytes"] >= limit:
             continue
         free = c["total_bytes"] - projected
@@ -543,6 +543,14 @@ async def repair_scheduler_loop() -> None:
 
     while True:
         try:
+            from controller.write_manager import expire_writes
+            maintenance = get_connection()
+            try:
+                with maintenance:
+                    maintenance.execute("BEGIN IMMEDIATE")
+                    expire_writes(maintenance)
+            finally:
+                maintenance.close()
             await _repair_scan(sem, max_conc)
         except Exception as exc:
             log_event("controller", "REPAIR_SCAN_ERROR", level="ERROR", error=str(exc))
@@ -622,3 +630,4 @@ async def failure_detector_loop():
             await asyncio.sleep(1.0)
     finally:
         repair_task.cancel()
+        await asyncio.gather(repair_task, return_exceptions=True)

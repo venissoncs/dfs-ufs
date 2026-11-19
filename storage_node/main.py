@@ -8,6 +8,7 @@ import os
 from contextlib import asynccontextmanager
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from common.crypto_hash import compute_sha256
 from common.logger import log_event
 from common.schemas import ReplicateChunkCommand
@@ -15,6 +16,7 @@ from storage_node.disk_manager import (
     write_chunk_to_disk,
     read_chunk_from_disk,
     delete_chunk_from_disk,
+    parse_configured_disks,
 )
 from storage_node.node_workers import (
     register_and_heartbeat_loop,
@@ -26,6 +28,7 @@ from storage_node.node_workers import (
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    parse_configured_disks(create=True)
     hb_task = asyncio.create_task(register_and_heartbeat_loop())
     scrub_task = asyncio.create_task(scrubbing_loop())
     yield
@@ -34,6 +37,13 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title=f"DFS Storage Node ({NODE_ID})", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.getenv("DFS_CORS_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000").split(","),
+    allow_methods=["GET", "PUT"],
+    allow_headers=["X-Disk-Id", "X-Expected-Hash", "Content-Type"],
+    expose_headers=["X-Chunk-Hash"],
+)
 
 
 @app.put("/chunks/{chunk_id}")
@@ -60,12 +70,15 @@ async def put_chunk(
         )
         raise HTTPException(status_code=400, detail="Hash SHA-256 inválido no envio do bloco.")
 
-    write_chunk_to_disk(x_disk_id, chunk_id, data, x_expected_hash)
+    try:
+        write_chunk_to_disk(x_disk_id, chunk_id, data, x_expected_hash)
+    except (OSError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     log_event(NODE_ID, "CHUNK_STORED", target_id=chunk_id, disk_id=x_disk_id, size=len(data))
 
     # Notifica o controlador sobre a réplica gravada
     async with httpx.AsyncClient(timeout=5.0) as client:
-        await client.post(
+        confirmation = await client.post(
             f"{CONTROLLER_URL}/files/confirm-chunk",
             json={
                 "chunk_id": chunk_id,
@@ -74,6 +87,10 @@ async def put_chunk(
                 "hash": actual_hash,
             },
         )
+        if confirmation.status_code != 200:
+            if confirmation.status_code in (404, 409):
+                delete_chunk_from_disk(x_disk_id, chunk_id)
+            raise HTTPException(status_code=503, detail="Controlador não confirmou a réplica.")
     return {"status": "stored", "chunk_id": chunk_id, "node_id": NODE_ID, "disk_id": x_disk_id}
 
 
@@ -97,9 +114,8 @@ async def get_chunk(chunk_id: str, disk_id: str):
             level="ERROR",
             disk_id=disk_id,
         )
-        delete_chunk_from_disk(disk_id, chunk_id)
         async with httpx.AsyncClient(timeout=5.0) as client:
-            await client.post(
+            reported = await client.post(
                 f"{CONTROLLER_URL}/cluster/report-corruption",
                 json={
                     "chunk_id": chunk_id,
@@ -108,6 +124,10 @@ async def get_chunk(chunk_id: str, disk_id: str):
                     "detected_by": "node_read",
                 },
             )
+            reported.raise_for_status()
+        # Mantém o artefato até o controlador reconhecer o problema, para o
+        # scrubbing poder repetir a notificação se a rede estiver indisponível.
+        delete_chunk_from_disk(disk_id, chunk_id)
         raise HTTPException(status_code=410, detail="Réplica corrompida detectada e descartada.")
 
     return Response(

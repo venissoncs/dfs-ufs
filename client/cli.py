@@ -97,19 +97,38 @@ def put_file(
         alloc_data = alloc_resp.json()
         allocations = alloc_data["allocations"]
 
-        for chunk_id, c_hash, data in chunks_payload:
-            targets = allocations.get(chunk_id, [])
-            for target in targets:
-                resp = client.put(
-                    f"{target['url']}/chunks/{chunk_id}",
-                    content=data,
-                    headers={
-                        "X-Disk-Id": target["disk_id"],
-                        "X-Expected-Hash": c_hash,
-                    },
-                )
-                if resp.status_code != 200:
-                    _handle_http_error(resp, f"gravação do bloco {chunk_id} em {target['node_id']}")
+        file_id = alloc_data["file_id"]
+        quorum = alloc_data["write_quorum_w"]
+        try:
+            for chunk_id, c_hash, data in chunks_payload:
+                renewed = client.post(f"{CONTROLLER_URL}/files/uploads/{file_id}/renew")
+                renewed.raise_for_status()
+                stored = 0
+                for target in allocations.get(chunk_id, []):
+                    try:
+                        resp = client.put(
+                            f"{target['url']}/chunks/{chunk_id}", content=data,
+                            headers={"X-Disk-Id": target["disk_id"], "X-Expected-Hash": c_hash},
+                        )
+                        resp.raise_for_status()
+                        stored += 1
+                        if stored >= quorum:
+                            break
+                    except httpx.HTTPError as exc:
+                        log_event("client", "CHUNK_TARGET_FAILED", target_id=chunk_id,
+                                  level="WARNING", node_id=target["node_id"], error=str(exc))
+                if stored < quorum:
+                    raise RuntimeError(f"Bloco {chunk_id}: apenas {stored} confirmações, exigidas {quorum}.")
+            result = client.post(f"{CONTROLLER_URL}/files/uploads/{file_id}/complete")
+            result.raise_for_status()
+            final_state = result.json()["state"]
+        except Exception as exc:
+            try:
+                client.delete(f"{CONTROLLER_URL}/files/uploads/{file_id}")
+            except httpx.HTTPError:
+                pass  # A expiração persistente cobre controlador/rede indisponível.
+            typer.secho(f"Falha no envio: {exc}", fg=typer.colors.RED)
+            raise typer.Exit(1)
 
     log_event(
         "client",
@@ -119,7 +138,7 @@ def put_file(
         encrypted=enc_enabled,
     )
     typer.secho(
-        f"Arquivo '{remote_path}' enviado com sucesso ({len(chunks_payload)} blocos, criptografia={'ON' if enc_enabled else 'OFF'}).",
+        f"Arquivo '{remote_path}' enviado com sucesso ({len(chunks_payload)} blocos, estado={final_state}, criptografia={'ON' if enc_enabled else 'OFF'}).",
         fg=typer.colors.GREEN,
     )
 

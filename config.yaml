@@ -1,23 +1,18 @@
-# Configurações do Sistema Distribuído de Armazenamento (UFS - COMP0470)
-replication_factor: 3          # N: Nível de replicação padrão (RF3)
-write_quorum: 2                # W: Quórum de escrita antes de confirmar ao cliente
-allow_under_replicated_writes: true  # Política quando há menos de N nós vivos (RF3)
-chunk_size_bytes: 4194304      # Tamanho do bloco: 4 MB (RF4)
-hash_algorithm: "sha256"       # Algoritmo de integridade (RF4)
-
+replication_factor: 3
+write_quorum: 2
+allow_under_replicated_writes: true
+chunk_size_bytes: 4194304
+hash_algorithm: sha256
 encryption:
-  enabled: false               # Habilita AES-256-GCM no cliente (RF9)
-  algorithm: "AES-256-GCM"
-  # Chave de 32 bytes em hex (64 caracteres) para testes
-  key_hex: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-
+  enabled: true
+  algorithm: AES-256-GCM
+  key_hex: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 heartbeat:
-  interval_sec: 3              # Frequência de envio do storage node (RF5)
-  suspect_timeout_sec: 7       # Tempo para marcar como SUSPEITO
-  dead_timeout_sec: 12         # Tempo para declarar MORTO e disparar re-replicação
-
+  interval_sec: 3
+  suspect_timeout_sec: 7
+  dead_timeout_sec: 12
 storage:
-  disk_usage_limit_percent: 90.0  # Limite máximo de ocupação para receber novas réplicas (RF7)
-  scrubbing_interval_sec: 30      # Verificação de integridade em background (RF4c)
-  max_concurrent_replications: 3  # Limite de banda/concorrência na recuperação (RF5)
-  placement_policy: "most_free_space"  # "most_free_space" ou "random"
+  disk_usage_limit_percent: 90.0
+  scrubbing_interval_sec: 30
+  max_concurrent_replications: 3
+  placement_policy: most_free_space

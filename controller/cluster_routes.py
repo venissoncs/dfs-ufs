@@ -32,7 +32,7 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _reconcile_existing_chunks(conn, node_id: str, existing_chunks: List[str]) -> dict:
+def _reconcile_existing_chunks(conn, node_id: str, existing_chunks: List[str], inventory=None) -> dict:
     """
     RF6 - Reconciliação de um nó que (re)entra no cluster.
 
@@ -58,7 +58,7 @@ def _reconcile_existing_chunks(conn, node_id: str, existing_chunks: List[str]) -
     for chunk_id in existing:
         meta = conn.execute(
             """
-            SELECT c.file_id, f.replication_factor AS n, f.state
+            SELECT c.file_id, c.hash, f.replication_factor AS n, f.state
             FROM chunks c JOIN files f ON f.file_id = c.file_id
             WHERE c.chunk_id = ?
             """,
@@ -71,12 +71,20 @@ def _reconcile_existing_chunks(conn, node_id: str, existing_chunks: List[str]) -
             touched_files.add(meta["file_id"])
             continue
         touched_files.add(meta["file_id"])
+        if inventory is not None:
+            verified_disks = {r.disk_id for r in inventory if r.chunk_id == chunk_id and r.hash == meta["hash"]}
+            for disk_id in known[chunk_id]:
+                if disk_id not in verified_disks:
+                    conn.execute("DELETE FROM chunk_replicas WHERE chunk_id=? AND node_id=? AND disk_id=?", (chunk_id, node_id, disk_id))
+            if not verified_disks.intersection(known[chunk_id]):
+                obsolete.append(chunk_id)
+                continue
         if meta["state"] != "EM_ESCRITA" and count_live_replicas(conn, chunk_id, exclude_node=node_id) >= meta["n"]:
             conn.execute(
                 "DELETE FROM chunk_replicas WHERE chunk_id = ? AND node_id = ?", (chunk_id, node_id)
             )
             obsolete.append(chunk_id)
-        else:
+        elif inventory is not None:
             conn.execute(
                 "UPDATE chunk_replicas SET status = 'ACTIVE', verified_at = ? WHERE chunk_id = ? AND node_id = ?",
                 (now, chunk_id, node_id),
@@ -125,6 +133,7 @@ def register_node(req: NodeRegisterRequest):
                 """,
                 (req.node_id, req.host_id, req.url, NodeState.ALIVE.value, now),
             )
+            conn.execute("UPDATE storage_nodes SET public_url=? WHERE node_id=?", (req.public_url or req.url, req.node_id))
             for d in req.disks:
                 conn.execute(
                     """
@@ -136,7 +145,7 @@ def register_node(req: NodeRegisterRequest):
                     """,
                     (req.node_id, d.disk_id, d.total_bytes, d.used_bytes),
                 )
-            result = _reconcile_existing_chunks(conn, req.node_id, req.existing_chunks)
+            result = _reconcile_existing_chunks(conn, req.node_id, req.existing_chunks, req.existing_replicas)
         refresh_file_states(conn, result["touched_files"])
     finally:
         conn.close()

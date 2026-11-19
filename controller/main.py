@@ -6,14 +6,20 @@ from controller.metadata_routes import router as metadata_router
 from controller.cluster_routes import router as cluster_router
 from controller.dashboard_routes import router as dashboard_router
 from controller.failure_manager import failure_detector_loop
+from controller.write_manager import garbage_collector_loop
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
     detector_task = asyncio.create_task(failure_detector_loop())
-    yield
-    detector_task.cancel()
+    cleanup_task = asyncio.create_task(garbage_collector_loop())
+    try:
+        yield
+    finally:
+        detector_task.cancel()
+        cleanup_task.cancel()
+        await asyncio.gather(detector_task, cleanup_task, return_exceptions=True)
 
 
 app = FastAPI(

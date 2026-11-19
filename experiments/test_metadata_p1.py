@@ -177,6 +177,9 @@ def run_functional_tests() -> None:
         f"chosen_nodes={chosen_nodes}, replicas_allocated={len(sub_alloc['allocations']['c-sub'])}",
     )
 
+    # Encerra o upload usado só para testar alocação antes de remover sua pasta.
+    assert client.delete(f"/files/uploads/{sub_alloc['file_id']}").status_code == 200
+
     # TF7 - Renomear/mover arquivo e remover arquivo/diretório (RF1)
     mv_resp = client.post(
         "/files/rename",

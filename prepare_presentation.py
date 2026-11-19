@@ -10,6 +10,9 @@ Gera automaticamente:
 5. Arquivos com fatores de replicação variados (N=3 e N=4).
 """
 import os
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 import httpx
 
@@ -26,19 +29,22 @@ def set_encryption(client: httpx.Client, enabled: bool, policy: str = "most_free
     r.raise_for_status()
 
 
-def upload_via_dashboard(client: httpx.Client, remote_dir: str, filename: str, data: bytes, n: int = 3):
-    r = client.post(
-        f"{CONTROLLER_URL}/dashboard/upload",
-        headers={
-            "X-Filename": filename,
-            "X-Remote-Dir": remote_dir,
-            "X-Replication": str(n),
-        },
-        content=data,
-        timeout=60.0,
-    )
-    r.raise_for_status()
-    return r.json()
+def upload_direct(client: httpx.Client, remote_dir: str, filename: str, data: bytes, n: int = 3):
+    # Reusa o cliente do plano de dados; o controlador recebe só metadados.
+    settings = client.get(f"{CONTROLLER_URL}/dashboard/settings")
+    settings.raise_for_status()
+    encrypt_flag = "--encrypt" if settings.json()["encryption_enabled"] else "--no-encrypt"
+    with tempfile.TemporaryDirectory(prefix="dfs_demo_upload_") as temp:
+        source = Path(temp) / filename
+        source.write_bytes(data)
+        result = subprocess.run(
+            [sys.executable, "-m", "client.cli", "put", str(source), f"{remote_dir}/{filename}", "-n", str(n), encrypt_flag],
+            cwd=REPO_DIR, env=dict(os.environ, CONTROLLER_URL=CONTROLLER_URL, PYTHONIOENCODING="utf-8"),
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        if result.returncode:
+            raise RuntimeError(result.stderr or result.stdout)
+        return {"path": f"{remote_dir}/{filename}"}
 
 
 def main():
@@ -80,28 +86,28 @@ def main():
 
         # 3a. Arquivo na pasta raiz /apresentacao com N=4 (4 máquinas distintas)
         config_bytes = (REPO_DIR / "config.yaml").read_bytes()
-        upload_via_dashboard(client, "/apresentacao", "config_cluster_N4.yaml", config_bytes, n=4)
+        upload_direct(client, "/apresentacao", "config_cluster_N4.yaml", config_bytes, n=4)
 
         # 3b. Arquivo grande de ~6.4 MB na raiz /apresentacao (dividido automaticamente em 2 Chunks: 4 MB + 2.4 MB)
         big_payload = b"ID_SENSOR,TIMESTAMP,TEMPERATURA_C,STATUS_INTEGRO_UFS\n" + (
             b"SNS-001,2026-11-18T12:00:00Z,26.4,OK_SHA256_VERIFIED\n" * 120_000
         )
-        upload_via_dashboard(client, "/apresentacao", "telemetria_sensores_6MB.csv", big_payload, n=3)
+        upload_direct(client, "/apresentacao", "telemetria_sensores_6MB.csv", big_payload, n=3)
 
         # 3c. Documento na subpasta /apresentacao/documentos
         plano_bytes = (REPO_DIR / "PLANO_EQUIPE.md").read_bytes()
-        upload_via_dashboard(client, "/apresentacao/documentos", "PLANO_EQUIPE.md", plano_bytes, n=3)
+        upload_direct(client, "/apresentacao/documentos", "PLANO_EQUIPE.md", plano_bytes, n=3)
 
         # 4. Upload com Criptografia LIGADA (AES-256-GCM)
         set_encryption(client, enabled=True, policy="most_free_space")
-        upload_via_dashboard(
+        upload_direct(
             client,
             "/apresentacao",
             "segredo_criptografado_AES256.txt",
             credenciais_secretas,
             n=3,
         )
-        upload_via_dashboard(
+        upload_direct(
             client,
             "/apresentacao/seguranca",
             "auditoria_cifrada_AES256.txt",

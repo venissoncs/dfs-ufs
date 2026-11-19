@@ -28,7 +28,8 @@ from common.schemas import (
     RenameRequest,
     ReplicaTarget,
 )
-from controller.database import get_connection
+from controller.database import get_connection, accounted_disk_usage
+from controller.write_manager import abort_write, commit_write, expire_writes, renew_write
 from controller.failure_manager import (
     COUNTED_NODE_STATES,
     count_live_replicas,
@@ -77,10 +78,18 @@ def _ensure_parent_dirs(conn, file_path: str, now_iso: str) -> None:
     )
     for part in parts:
         curr = f"{curr}/{part}"
+        if conn.execute("SELECT 1 FROM files WHERE path=?", (curr,)).fetchone():
+            raise HTTPException(409, f"Um arquivo ocupa o diretório ancestral '{curr}'.")
         conn.execute(
             "INSERT OR IGNORE INTO directories (path, created_at) VALUES (?, ?)",
             (curr, now_iso),
         )
+
+
+def _assert_no_uploads(conn, *paths):
+    for session in conn.execute("SELECT target_path FROM write_sessions"):
+        if any(session["target_path"] == p or session["target_path"].startswith(p + "/") for p in paths):
+            raise HTTPException(409, "Há uma escrita em andamento neste caminho ou diretório.")
 
 
 def _acquire_write_lock(conn, path: str, owner_id: str) -> None:
@@ -150,7 +159,7 @@ def _select_replicas_for_chunk(
     """
     rows = conn.execute(
         """
-        SELECT n.node_id, n.host_id, n.url, d.disk_id, d.total_bytes, d.used_bytes
+        SELECT n.node_id, n.host_id, COALESCE(n.public_url, n.url) AS url, d.disk_id, d.total_bytes, d.used_bytes
         FROM storage_nodes n
         JOIN node_disks d ON d.node_id = n.node_id
         WHERE n.state = ?
@@ -164,7 +173,8 @@ def _select_replicas_for_chunk(
         if total <= 0:
             continue
         key = (r["node_id"], r["disk_id"])
-        projected_used = int(r["used_bytes"]) + reserved_bytes.get(key, 0) + chunk_size
+        accounted = accounted_disk_usage(conn, *key, int(r["used_bytes"]))
+        projected_used = accounted + reserved_bytes.get(key, 0) + chunk_size
         usage_pct = (projected_used * 100.0) / total
         if usage_pct >= disk_limit_pct:
             continue
@@ -266,11 +276,12 @@ def allocate_file(req: AllocateFileRequest):
 
     file_id = str(uuid.uuid4())
     now_iso = _now_iso()
-    old_replicas_to_clean: List[Tuple[str, str, str]] = []
 
     conn = get_connection()
     try:
         with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            expire_writes(conn)
             # Verifica se existe diretório com o mesmo nome
             dir_clash = conn.execute(
                 "SELECT 1 FROM directories WHERE path = ?", (path,)
@@ -289,6 +300,8 @@ def allocate_file(req: AllocateFileRequest):
             min_allocated = desired_n
 
             for ch in req.chunks:
+                if conn.execute("SELECT 1 FROM chunks WHERE chunk_id=? UNION ALL SELECT 1 FROM chunk_garbage WHERE chunk_id=?", (ch.chunk_id, ch.chunk_id)).fetchone():
+                    raise HTTPException(409, "Identificador de bloco já utilizado.")
                 targets = _select_replicas_for_chunk(
                     conn=conn,
                     chunk_size=ch.size,
@@ -319,13 +332,8 @@ def allocate_file(req: AllocateFileRequest):
             prev_file = conn.execute(
                 "SELECT file_id FROM files WHERE path = ?", (path,)
             ).fetchone()
-            if prev_file:
-                old_replicas_to_clean = _collect_old_chunks_to_delete(
-                    conn, prev_file["file_id"]
-                )
-                conn.execute(
-                    "DELETE FROM files WHERE file_id = ?", (prev_file["file_id"],)
-                )
+            # A versão anterior permanece legível até a publicação da nova.
+            stored_path = f"upload:{file_id}" if prev_file else path
 
             _ensure_parent_dirs(conn, path, now_iso)
 
@@ -339,7 +347,7 @@ def allocate_file(req: AllocateFileRequest):
                 """,
                 (
                     file_id,
-                    path,
+                    stored_path,
                     req.size,
                     req.file_hash,
                     1 if req.encrypted else 0,
@@ -350,6 +358,7 @@ def allocate_file(req: AllocateFileRequest):
                 ),
             )
 
+            conn.execute("INSERT INTO write_sessions VALUES (?, ?, ?)", (file_id, path, effective_w))
             for ch in req.chunks:
                 conn.execute(
                     """
@@ -368,9 +377,6 @@ def allocate_file(req: AllocateFileRequest):
                     )
     finally:
         conn.close()
-
-    if old_replicas_to_clean:
-        _delete_remote_chunks_best_effort(old_replicas_to_clean)
 
     log_event(
         "controller",
@@ -397,119 +403,74 @@ def confirm_chunk(req: ConfirmChunkRequest):
     """
     RF3, RF4, RF8:
     1. Registra a réplica `(chunk_id, node_id, disk_id)` como `ACTIVE`.
-    2. Verifica se todos os blocos do arquivo atingiram o quórum de escrita `W`.
-    3. Quando todos os blocos têm >= W réplicas ativas, promove o arquivo de `EM_ESCRITA`
-       para `INTEGRO` (se todos os blocos têm >= N réplicas) ou `SUB_REPLICADO` e libera o lock.
+    2. Publica automaticamente somente se todas as N cópias foram confirmadas.
+    3. Clientes que usam W < N publicam explicitamente por /complete; a recuperação
+       cria as cópias restantes em background após essa publicação.
     """
-    cfg = load_config()
-    configured_w = int(cfg.get("write_quorum", 2))
-    now_iso = _now_iso()
-    trigger_repair = False
-
     conn = get_connection()
     try:
         with conn:
-            ch = conn.execute(
-                "SELECT file_id, hash FROM chunks WHERE chunk_id = ?", (req.chunk_id,)
-            ).fetchone()
+            conn.execute("BEGIN IMMEDIATE")
+            ch = conn.execute("SELECT file_id, hash FROM chunks WHERE chunk_id=?", (req.chunk_id,)).fetchone()
             if not ch:
-                raise HTTPException(
-                    status_code=404, detail=f"Chunk '{req.chunk_id}' não encontrado."
-                )
+                raise HTTPException(404, "Bloco não encontrado.")
+            if req.hash != ch["hash"]:
+                raise HTTPException(400, "Hash confirmado diverge dos metadados.")
+            replica = conn.execute("SELECT 1 FROM chunk_replicas WHERE chunk_id=? AND node_id=? AND disk_id=?",
+                                   (req.chunk_id, req.node_id, req.disk_id)).fetchone()
+            if not replica:
+                raise HTTPException(409, "Destino não autorizado na alocação deste bloco.")
+            session = conn.execute("SELECT 1 FROM write_sessions WHERE file_id=?", (ch["file_id"],)).fetchone()
+            if session:
+                renew_write(conn, ch["file_id"])
+            conn.execute("UPDATE chunk_replicas SET status='ACTIVE', verified_at=? WHERE chunk_id=? AND node_id=? AND disk_id=?",
+                         (_now_iso(), req.chunk_id, req.node_id, req.disk_id))
+            # Clientes antigos que enviam todas as N cópias também são suportados.
+            f = conn.execute("SELECT replication_factor FROM files WHERE file_id=?", (ch["file_id"],)).fetchone()
+            chunks = conn.execute("SELECT chunk_id FROM chunks WHERE file_id=?", (ch["file_id"],)).fetchall()
+            if session and all(count_live_replicas(conn, c["chunk_id"]) >= f["replication_factor"] for c in chunks):
+                commit_write(conn, ch["file_id"])
+    finally:
+        conn.close()
+    log_event("controller", "CHUNK_CONFIRMED", target_id=req.chunk_id, node_id=req.node_id, disk_id=req.disk_id)
+    return {"status": "ok"}
 
-            if req.hash and req.hash != ch["hash"]:
-                raise HTTPException(
-                    status_code=400,
-                    detail="Hash confirmado pelo nó diverge do registrado nos metadados.",
-                )
 
-            conn.execute(
-                """
-                INSERT INTO chunk_replicas (chunk_id, node_id, disk_id, status, verified_at)
-                VALUES (?, ?, ?, 'ACTIVE', ?)
-                ON CONFLICT(chunk_id, node_id, disk_id) DO UPDATE SET
-                    status = 'ACTIVE',
-                    verified_at = excluded.verified_at
-                """,
-                (req.chunk_id, req.node_id, req.disk_id, now_iso),
-            )
-
-            file_row = conn.execute(
-                "SELECT file_id, path, replication_factor, state FROM files WHERE file_id = ?",
-                (ch["file_id"],),
-            ).fetchone()
-
-            if file_row:
-                desired_n = int(file_row["replication_factor"])
-                chunk_rows = conn.execute(
-                    "SELECT chunk_id FROM chunks WHERE file_id = ?",
-                    (file_row["file_id"],),
-                ).fetchall()
-
-                live_counts = []
-                total_allocated_counts = []
-                for c_row in chunk_rows:
-                    cid = c_row["chunk_id"]
-                    live_counts.append(count_live_replicas(conn, cid))
-                    tot = conn.execute(
-                        "SELECT COUNT(*) FROM chunk_replicas WHERE chunk_id = ?",
-                        (cid,),
-                    ).fetchone()[0]
-                    total_allocated_counts.append(tot)
-
-                min_allocated = min(total_allocated_counts) if total_allocated_counts else desired_n
-                effective_w = max(1, min(configured_w, min_allocated, desired_n))
-
-                if all(c >= desired_n for c in live_counts):
-                    new_state = FileState.HEALTHY.value
-                elif (
-                    file_row["state"] != FileState.WRITING.value
-                    and all(c >= effective_w for c in live_counts)
-                ):
-                    new_state = FileState.UNDER_REPLICATED.value
-                    trigger_repair = True
-                elif (
-                    file_row["state"] == FileState.WRITING.value
-                    and min_allocated < desired_n
-                    and all(c >= effective_w for c in live_counts)
-                ):
-                    # Só sai de EM_ESCRITA como SUB_REPLICADO se não havia N nós disponíveis na alocação
-                    new_state = FileState.UNDER_REPLICATED.value
-                    trigger_repair = True
-                else:
-                    new_state = file_row["state"]
-
-                if new_state != file_row["state"]:
-                    conn.execute(
-                        "UPDATE files SET state = ?, updated_at = ? WHERE file_id = ?",
-                        (new_state, now_iso, file_row["file_id"]),
-                    )
-                    if file_row["state"] == FileState.WRITING.value:
-                        _release_write_lock(
-                            conn, file_row["path"], owner_id=file_row["file_id"]
-                        )
-                    log_event(
-                        "controller",
-                        "FILE_WRITE_COMMITTED",
-                        target_id=file_row["path"],
-                        file_id=file_row["file_id"],
-                        state=new_state,
-                        min_live_replicas=min(live_counts) if live_counts else 0,
-                        desired_n=desired_n,
-                    )
+@router.post("/files/uploads/{file_id}/renew")
+def renew_upload(file_id: str):
+    conn = get_connection()
+    try:
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            renew_write(conn, file_id)
+        return {"status": "renewed"}
     finally:
         conn.close()
 
-    log_event(
-        "controller",
-        "CHUNK_CONFIRMED",
-        target_id=req.chunk_id,
-        node_id=req.node_id,
-        disk_id=req.disk_id,
-    )
-    if trigger_repair:
-        request_repair_scan()
-    return {"status": "ok"}
+
+@router.post("/files/uploads/{file_id}/complete")
+def complete_upload(file_id: str):
+    conn = get_connection()
+    try:
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            result = commit_write(conn, file_id)
+    finally:
+        conn.close()
+    request_repair_scan()
+    return {"file_id": file_id, **result}
+
+
+@router.delete("/files/uploads/{file_id}")
+def cancel_upload(file_id: str):
+    conn = get_connection()
+    try:
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            aborted = abort_write(conn, file_id)
+        return {"status": "aborted" if aborted else "already_closed"}
+    finally:
+        conn.close()
 
 
 @router.get("/files/metadata")
@@ -526,6 +487,7 @@ def get_file_metadata(
     norm_path = _normalize_path(path)
     conn = get_connection()
     try:
+        conn.execute("BEGIN")  # Mesmo snapshot para arquivo, blocos e réplicas.
         f = conn.execute(
             "SELECT * FROM files WHERE path = ?", (norm_path,)
         ).fetchone()
@@ -550,7 +512,7 @@ def get_file_metadata(
             rep_rows = conn.execute(
                 """
                 SELECT r.node_id, r.disk_id, r.status, r.verified_at,
-                       n.host_id, n.url, n.state AS node_state
+                       n.host_id, COALESCE(n.public_url, n.url) AS url, n.state AS node_state
                 FROM chunk_replicas r
                 JOIN storage_nodes n ON n.node_id = r.node_id
                 WHERE r.chunk_id = ? AND r.status = 'ACTIVE' AND n.state IN (?, ?)
@@ -605,6 +567,8 @@ def delete_file(path: str = Query(..., description="Caminho do arquivo a remover
     targets: List[Tuple[str, str, str]] = []
     try:
         with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            _assert_no_uploads(conn, norm_path)
             f = conn.execute(
                 "SELECT file_id FROM files WHERE path = ?", (norm_path,)
             ).fetchone()
@@ -637,6 +601,8 @@ def rename_file(req: RenameRequest):
         raise HTTPException(
             status_code=400, detail="Não é permitido renomear o diretório raiz '/'."
         )
+    if new_path.startswith(old_path + "/"):
+        raise HTTPException(400, "Não é permitido mover um caminho para dentro de si mesmo.")
     if old_path == new_path:
         return {"status": "unchanged", "path": new_path}
 
@@ -644,6 +610,8 @@ def rename_file(req: RenameRequest):
     conn = get_connection()
     try:
         with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            _assert_no_uploads(conn, old_path, new_path)
             _acquire_write_lock(conn, old_path, owner_id="rename")
             _acquire_write_lock(conn, new_path, owner_id="rename")
             try:
@@ -748,6 +716,8 @@ def create_directory(req: DirectoryRequest):
     conn = get_connection()
     try:
         with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            _assert_no_uploads(conn, norm_path)
             if conn.execute(
                 "SELECT 1 FROM files WHERE path = ?", (norm_path,)
             ).fetchone():
@@ -780,6 +750,8 @@ def remove_directory(
     conn = get_connection()
     try:
         with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            _assert_no_uploads(conn, norm_path)
             d = conn.execute(
                 "SELECT path FROM directories WHERE path = ?", (norm_path,)
             ).fetchone()
