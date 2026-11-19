@@ -9,6 +9,8 @@ Documentação da Parte 1:
 - [Relatório técnico em PDF](docs/Relatorio_Tecnico_DComp_Drive_Parte_1.pdf).
 - [Passo a passo da demonstração](PASSO_A_PASSO_PARTE_1.md).
 - [Vídeo de apresentação e demonstração da Parte 1 (Google Drive)](https://drive.google.com/file/d/1Y-igUKgNMbp8wjdpUULqz2bFh5YRGtVD/view?usp=sharing).
+- [Roteiro comentado da apresentação, dividido por integrante](docs/Roteiro_Apresentacao_DComp_Drive_Parte_1.md).
+
 
 ---
 
