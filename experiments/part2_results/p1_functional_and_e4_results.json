@@ -1,0 +1,213 @@
+{
+  "author": "Vênisson Cardoso dos Santos",
+  "generated_at": "2026-11-27T15:29:43.052236+00:00",
+  "duration_sec": 38.46,
+  "functional_tests": [
+    {
+      "id": "TF01",
+      "requisito": "RF6 / RF11",
+      "objetivo": "Descoberta automática de nós e discos sem reiniciar o controlador",
+      "passos": "POST /cluster/register para node1..node5 (2 discos cada) e GET /cluster/status",
+      "esperado": "5 nós em estado VIVO e 10 discos registrados com espaço livre",
+      "obtido": "nodes_vivos=5, discos=10",
+      "status": "Passou"
+    },
+    {
+      "id": "TF02",
+      "requisito": "RF1",
+      "objetivo": "Criação e listagem hierárquica de diretórios (mkdir / ls)",
+      "passos": "POST /dirs (/ufs/comp0470/dados) seguido de GET /dirs?path=/ufs/comp0470",
+      "esperado": "HTTP 200 e subdiretório 'dados' listado",
+      "obtido": "HTTP 200, listados=['dados']",
+      "status": "Passou"
+    },
+    {
+      "id": "TF03",
+      "requisito": "RF3",
+      "objetivo": "Alocação de arquivo com N=3 sem repetir disco nem máquina",
+      "passos": "POST /files/allocate com 2 blocos e N=3 em cluster de 5 máquinas",
+      "esperado": "3 réplicas por bloco em 3 host_id distintos e 3 pares (node_id, disk_id) distintos",
+      "obtido": "hosts=['machine-1', 'machine-2', 'machine-3'], discos=[('node1', 'disk2'), ('node2', 'disk2'), ('node3', 'disk2')]",
+      "status": "Passou"
+    },
+    {
+      "id": "TF04",
+      "requisito": "RF8",
+      "objetivo": "Bloqueio de escrita concorrente simultânea no mesmo caminho (Lease/Lock)",
+      "passos": "Tentar segundo POST /files/allocate no mesmo path enquanto a primeira escrita está ativa",
+      "esperado": "HTTP 409 Conflict impedindo condição de corrida",
+      "obtido": "HTTP 409 (Conflito de concorrência (RF8): o arquivo '/ufs/comp0470/dad)",
+      "status": "Passou"
+    },
+    {
+      "id": "TF05",
+      "requisito": "RF8",
+      "objetivo": "Garantia de que uma leitura nunca devolva arquivo parcialmente escrito",
+      "passos": "GET /files/metadata enquanto arquivo está em estado EM_ESCRITA",
+      "esperado": "HTTP 409 Conflict (ou 404) bloqueando leitura incompleta",
+      "obtido": "HTTP 409",
+      "status": "Passou"
+    },
+    {
+      "id": "TF06",
+      "requisito": "RF1 / RF4",
+      "objetivo": "Confirmação de hashes das réplicas e disponibilização do arquivo como INTEGRO",
+      "passos": "POST /files/confirm-chunk para todas as réplicas e GET /files/metadata",
+      "esperado": "HTTP 200, state=INTEGRO e 3 réplicas vivas por bloco",
+      "obtido": "HTTP 200, state=INTEGRO, chunks=2",
+      "status": "Passou"
+    },
+    {
+      "id": "TF07",
+      "requisito": "RF9 / RF4",
+      "objetivo": "Cifragem autenticada AES-256-GCM e verificação SHA-256 sem expor texto claro",
+      "passos": "Cifrar bloco com AES-256-GCM, calcular SHA-256 do ciphertext e decifrar",
+      "esperado": "Ciphertext diferente do texto claro e decifragem 100% idêntica ao original",
+      "obtido": "plain_len=48, cipher_len=76, sha256_ok=True",
+      "status": "Passou"
+    },
+    {
+      "id": "TF08",
+      "requisito": "RF3 / RF7",
+      "objetivo": "Exclusão de discos acima de 90% de uso e aceitação controlada sub-replicada",
+      "passos": "Reportar 96% de uso em node1..node4 via heartbeat e alocar arquivo N=3",
+      "esperado": "Apenas discos do node5 (<90%) selecionados",
+      "obtido": "nos_escolhidos=['node5'], replicas_alocadas=2",
+      "status": "Passou"
+    },
+    {
+      "id": "TF09",
+      "requisito": "RF4 / RF5",
+      "objetivo": "Descarte imediato de réplica corrompida e agendamento de reparo",
+      "passos": "POST /cluster/report-corruption para chk-0",
+      "esperado": "Réplica defeituosa removida do catálogo (live_replicas=2) e reparo acionado",
+      "obtido": "status=queued_for_repair, live_replicas=2",
+      "status": "Passou"
+    },
+    {
+      "id": "TF10",
+      "requisito": "RF7",
+      "objetivo": "Esvaziamento planejado de um nó (drain) antes de manutenção",
+      "passos": "POST /cluster/drain/node5 e consulta de estado do nó",
+      "esperado": "Nó muda para estado ESVAZIANDO e agenda migração das réplicas",
+      "obtido": "HTTP 200, status=draining",
+      "status": "Passou"
+    },
+    {
+      "id": "TF11",
+      "requisito": "RF1",
+      "objetivo": "Renomear/mover arquivo (mv) e remover diretório recursivamente (rmdir)",
+      "passos": "POST /files/rename e DELETE /dirs?path=/ufs/comp0470&recursive=true",
+      "esperado": "Arquivo acessível no novo caminho e diretório antigo removido",
+      "obtido": "mv=200, rmdir=200, get_novo=200",
+      "status": "Passou"
+    },
+    {
+      "id": "TF12",
+      "requisito": "RF10 / RF1",
+      "objetivo": "Persistência e recuperação automática dos metadados ao reiniciar o controlador + deleção (rm)",
+      "passos": "Reiniciar banco via init_db(), consultar arquivo persistido e executar DELETE /files",
+      "esperado": "Metadados intactos após reinício (HTTP 200) e remoção limpa (HTTP 200)",
+      "obtido": "after_reboot_http=200, delete_http=200",
+      "status": "Passou"
+    }
+  ],
+  "experiment_e4": {
+    "1000": {
+      "files_count": 1000,
+      "total_replicas_rows": 3000,
+      "insert_total_sec": 0.049,
+      "insert_files_per_sec": 20271.6,
+      "list_dir_ms": {
+        "mean": 20.4308,
+        "stdev": 1.2249,
+        "ci95": 1.5207,
+        "min": 18.7449,
+        "max": 21.6448,
+        "n": 5
+      },
+      "stat_metadata_ms": {
+        "mean": 3.66,
+        "stdev": 0.2026,
+        "ci95": 0.2515,
+        "min": 3.4599,
+        "max": 3.9867,
+        "n": 5
+      },
+      "controller_init_ms": {
+        "mean": 9.4732,
+        "stdev": 0.3898,
+        "ci95": 0.4839,
+        "min": 9.015,
+        "max": 9.8399,
+        "n": 5
+      },
+      "controller_ram_peak_mb": 2.82,
+      "sqlite_db_size_mb": 0.83
+    },
+    "10000": {
+      "files_count": 10000,
+      "total_replicas_rows": 30000,
+      "insert_total_sec": 0.565,
+      "insert_files_per_sec": 17690.7,
+      "list_dir_ms": {
+        "mean": 23.3283,
+        "stdev": 0.8392,
+        "ci95": 1.0418,
+        "min": 22.5191,
+        "max": 24.6536,
+        "n": 5
+      },
+      "stat_metadata_ms": {
+        "mean": 3.6383,
+        "stdev": 0.0463,
+        "ci95": 0.0575,
+        "min": 3.5891,
+        "max": 3.6889,
+        "n": 5
+      },
+      "controller_init_ms": {
+        "mean": 27.1586,
+        "stdev": 0.4605,
+        "ci95": 0.5717,
+        "min": 26.586,
+        "max": 27.6861,
+        "n": 5
+      },
+      "controller_ram_peak_mb": 7.71,
+      "sqlite_db_size_mb": 7.59
+    },
+    "100000": {
+      "files_count": 100000,
+      "total_replicas_rows": 300000,
+      "insert_total_sec": 7.076,
+      "insert_files_per_sec": 14131.8,
+      "list_dir_ms": {
+        "mean": 57.3266,
+        "stdev": 10.221,
+        "ci95": 12.689,
+        "min": 46.9302,
+        "max": 73.8538,
+        "n": 5
+      },
+      "stat_metadata_ms": {
+        "mean": 6.834,
+        "stdev": 1.16,
+        "ci95": 1.4401,
+        "min": 5.2492,
+        "max": 8.4538,
+        "n": 5
+      },
+      "controller_init_ms": {
+        "mean": 1119.0616,
+        "stdev": 1054.8116,
+        "ci95": 1309.5116,
+        "min": 264.9337,
+        "max": 2480.352,
+        "n": 5
+      },
+      "controller_ram_peak_mb": 32.8,
+      "sqlite_db_size_mb": 78.04
+    }
+  }
+}
