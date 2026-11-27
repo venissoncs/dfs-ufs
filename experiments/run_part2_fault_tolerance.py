@@ -252,9 +252,11 @@ class FTSuite:
         c, cl, ref = self.base_cluster(tid)
         try:
             n = c.replication_factor
-            victims = []
-            for _ in range(n):
-                victims.append(busiest_node(c, exclude=tuple(f"node{v}" for v in victims)))
+            # Derruba exatamente as N máquinas que guardam um bloco escolhido, para garantir que
+            # o cenário de perda (todas as réplicas de um bloco fora do ar) seja de fato exercitado.
+            target = sorted(ref)[0]
+            chunk0 = cl.metadata(target).json()["chunks"][0]
+            victims = sorted(int(r["node_id"][4:]) for r in chunk0["replicas"])[:n]
             t_fail = now()
             for v in victims:
                 c.kill_node(v)
@@ -274,7 +276,8 @@ class FTSuite:
             ok = during["wrong_hash"] == 0 and after["integrity_rate"] == 1.0
             self.record(
                 tid, "RF4 / RF6 / NF Tolerância", f"Falha de N = {n} nós (além do limite) e retorno dos nós",
-                f"SIGKILL em {n} nós ({', '.join('node%d' % v for v in victims)}); tenta baixar tudo; "
+                f"SIGKILL nos {n} nós que guardam as réplicas de um mesmo bloco de {target} "
+                f"({', '.join('node%d' % v for v in victims)}); tenta baixar tudo; "
                 "religa os nós e baixa tudo novamente.",
                 "Com N falhas pode haver indisponibilidade, mas o sistema nunca entrega dado corrompido e "
                 "sinaliza os blocos perdidos (CHUNK_LOST); quando os nós voltam, os blocos são reaproveitados "
