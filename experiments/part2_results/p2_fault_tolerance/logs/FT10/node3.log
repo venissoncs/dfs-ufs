@@ -1,0 +1,6 @@
+{"timestamp": "2026-11-27T17:48:14.394532+00:00", "level": "INFO", "component": "node3", "event": "REGISTERED_WITH_CONTROLLER", "target_id": "http://127.0.0.1:23000"}
+{"timestamp": "2026-11-27T17:48:16.369785+00:00", "level": "INFO", "component": "node3", "event": "CHUNK_STORED", "target_id": "ft10-0-56262e17", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:50:22.493934+00:00", "level": "INFO", "component": "node3", "event": "CHUNK_DELETED", "target_id": "ft10-1-e66b0bbe", "disk_id": "disk2"}
+{"timestamp": "2026-11-27T17:50:22.494934+00:00", "level": "INFO", "component": "node3", "event": "CHUNK_DELETED", "target_id": "ft10-0-56262e17", "disk_id": "disk1"}
+{"timestamp": "2026-11-27T17:50:33.057638+00:00", "level": "INFO", "component": "node3", "event": "CHUNK_STORED", "target_id": "16d755e0-55a8-44a7-8d7d-20663dd444df", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:50:33.245406+00:00", "level": "INFO", "component": "node3", "event": "CHUNK_STORED", "target_id": "23bad272-9d07-46de-a22f-c7d360e86626", "disk_id": "disk2", "size": 4194304}

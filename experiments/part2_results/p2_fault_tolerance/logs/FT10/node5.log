@@ -1,0 +1,3 @@
+{"timestamp": "2026-11-27T17:48:14.645631+00:00", "level": "INFO", "component": "node5", "event": "REGISTERED_WITH_CONTROLLER", "target_id": "http://127.0.0.1:23000"}
+{"timestamp": "2026-11-27T17:50:22.531275+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_DELETED", "target_id": "ft10-2-4a0ea7ea", "disk_id": "disk1"}
+{"timestamp": "2026-11-27T17:50:33.360951+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "0f3180a1-106a-42db-8777-55ab362e59b5", "disk_id": "disk1", "size": 4194304}

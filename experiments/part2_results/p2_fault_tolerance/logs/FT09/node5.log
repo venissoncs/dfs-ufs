@@ -1,0 +1,139 @@
+{"timestamp": "2026-11-27T17:47:24.703497+00:00", "level": "INFO", "component": "node5", "event": "REGISTERED_WITH_CONTROLLER", "target_id": "http://127.0.0.1:23000"}
+{"timestamp": "2026-11-27T17:47:24.968682+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "2bd4c082-fb25-4b42-a283-ef7373020ab8", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:25.065832+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "a38de165-507d-4535-ad39-af3ac11233b3", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:26.121154+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "cd88b9b9-05a5-4412-b850-b457e860112d", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:26.481066+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "91273bb6-0fb3-4967-a23b-68266c14ac0c", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:26.771911+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_REPLICATED_TO_PEER", "target_id": "a38de165-507d-4535-ad39-af3ac11233b3", "target_node": "node1", "target_disk": "disk2"}
+{"timestamp": "2026-11-27T17:47:29.570882+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "6ce40014-db77-4e63-85f9-9060a62f2c1f", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:30.762648+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "7ea61034-2763-40a3-bb37-3a46357b4779", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:30.776250+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_REPLICATED_TO_PEER", "target_id": "cd88b9b9-05a5-4412-b850-b457e860112d", "target_node": "node1", "target_disk": "disk1"}
+{"timestamp": "2026-11-27T17:47:31.104388+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "742d660e-3c3b-408b-8aa2-7b2af1b7b8ea", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:31.356050+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "6a336835-552f-411e-aeac-d971469da1c9", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:32.149225+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "a31b7aca-e397-4b3f-8256-dafb0c444c07", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:32.422568+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "b9e3f585-e92e-4932-895a-3167a9705c7d", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:32.789758+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "3fc50a95-1181-45fb-a5ca-148119f95fbf", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:33.287985+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "99ee32fb-4870-4345-b8c9-8fbb1afb222f", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:33.829769+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "9f79214d-a40e-47cb-bdfe-ca072203d66e", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:34.013935+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "1f25828d-6f44-4859-95f5-0162066d9ed7", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:34.026955+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_REPLICATED_TO_PEER", "target_id": "6a336835-552f-411e-aeac-d971469da1c9", "target_node": "node3", "target_disk": "disk1"}
+{"timestamp": "2026-11-27T17:47:34.397968+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "e9def6ad-f0e9-482c-8a19-b9b084335e1f", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:34.974129+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "fde44cb9-5141-4d0a-9468-2d145f68c09e", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:35.387962+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "387915fd-6fcc-4841-b284-f72c07fe8a80", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:35.531549+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "da5c5b2e-c854-4780-b9ef-292ccb450548", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:36.871566+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_REPLICATED_TO_PEER", "target_id": "da5c5b2e-c854-4780-b9ef-292ccb450548", "target_node": "node1", "target_disk": "disk1"}
+{"timestamp": "2026-11-27T17:47:37.117625+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "1efd8328-8d3c-405a-a453-9cc9d7d17b2d", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:37.591138+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "ec1e1983-987c-4a91-a456-5d5e4f34689b", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:38.450668+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "0484876e-1f66-4e4c-a44b-026106dd6c18", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:38.724635+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_REPLICATED_TO_PEER", "target_id": "a31b7aca-e397-4b3f-8256-dafb0c444c07", "target_node": "node4", "target_disk": "disk1"}
+{"timestamp": "2026-11-27T17:47:39.702550+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "ae5a0e78-4f5f-40b1-811a-8e9078e6aca4", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:41.671561+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_REPLICATED_TO_PEER", "target_id": "fde44cb9-5141-4d0a-9468-2d145f68c09e", "target_node": "node1", "target_disk": "disk1"}
+{"timestamp": "2026-11-27T17:47:42.113816+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_REPLICATED_TO_PEER", "target_id": "1f25828d-6f44-4859-95f5-0162066d9ed7", "target_node": "node4", "target_disk": "disk2"}
+{"timestamp": "2026-11-27T17:47:42.697393+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_REPLICATED_TO_PEER", "target_id": "6ce40014-db77-4e63-85f9-9060a62f2c1f", "target_node": "node3", "target_disk": "disk1"}
+{"timestamp": "2026-11-27T17:47:42.865526+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "9d59e8b6-0f81-4b69-ae71-19b39855f7ec", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:54.566916+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "68792bd9-b122-4358-b77d-ce3cbe6a444e", "disk_id": "disk2", "size": 4194304}
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpx\_transports\default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpx\_transports\default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpcore\_async\connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpcore\_async\connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpcore\_async\connection.py", line 101, in handle_async_request
+    raise exc
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpcore\_async\connection.py", line 78, in handle_async_request
+    stream = await self._connect(request)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpcore\_async\connection.py", line 124, in _connect
+    stream = await self._network_backend.connect_tcp(**kwargs)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpcore\_backends\auto.py", line 31, in connect_tcp
+    return await self._backend.connect_tcp(
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpcore\_backends\anyio.py", line 113, in connect_tcp
+    with map_exceptions(exc_map):
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpcore\_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: All connection attempts failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 422, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\uvicorn\middleware\proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\fastapi\applications.py", line 1194, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\starlette\middleware\cors.py", line 91, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\starlette\middleware\cors.py", line 149, in simple_response
+    await self.app(scope, receive, send)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\starlette\routing.py", line 676, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\fastapi\routing.py", line 2811, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\fastapi\routing.py", line 1330, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\starlette\routing.py", line 282, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\fastapi\routing.py", line 166, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\fastapi\routing.py", line 152, in app
+    response = await f(request)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\fastapi\routing.py", line 745, in app
+    raw_response = await run_endpoint_function(
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\fastapi\routing.py", line 372, in run_endpoint_function
+    return await dependant.call(**values)
+  File "C:\Users\filip\OneDrive\Documentos\Projetos\dfs-ufs\storage_node\main.py", line 81, in put_chunk
+    confirmation = await client.post(
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpx\_client.py", line 1859, in post
+    return await self.request(
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpx\_client.py", line 1540, in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpx\_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpx\_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpx\_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpx\_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpx\_transports\default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "C:\Users\filip\AppData\Local\Programs\Python\Python310\lib\site-packages\httpx\_transports\default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: All connection attempts failed
+{"timestamp": "2026-11-27T17:47:56.880549+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "68792bd9-b122-4358-b77d-ce3cbe6a444e", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:57.557381+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "2cef3eac-b7b1-4556-87ab-ae03229d9d8d", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:58.155645+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "b1545616-af40-4971-acd1-4965f344bab5", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-27T17:47:59.102392+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_REPLICATED_TO_PEER", "target_id": "3fc50a95-1181-45fb-a5ca-148119f95fbf", "target_node": "node2", "target_disk": "disk1"}
+{"timestamp": "2026-11-27T17:47:59.745675+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "2042861a-0294-41e1-88a8-5174ef16f983", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:48:00.020616+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_REPLICATED_TO_PEER", "target_id": "ae5a0e78-4f5f-40b1-811a-8e9078e6aca4", "target_node": "node3", "target_disk": "disk1"}
+{"timestamp": "2026-11-27T17:48:00.198773+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "05aa9c0f-53bf-4bff-9315-9bc9a8ca21d4", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-27T17:48:01.187899+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_STORED", "target_id": "dde90c18-91c0-4871-a073-291b77836a61", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-27T17:48:01.405333+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_REPLICATED_TO_PEER", "target_id": "1f25828d-6f44-4859-95f5-0162066d9ed7", "target_node": "node3", "target_disk": "disk1"}
+{"timestamp": "2026-11-27T17:48:01.585643+00:00", "level": "INFO", "component": "node5", "event": "CHUNK_REPLICATED_TO_PEER", "target_id": "9f79214d-a40e-47cb-bdfe-ca072203d66e", "target_node": "node4", "target_disk": "disk2"}

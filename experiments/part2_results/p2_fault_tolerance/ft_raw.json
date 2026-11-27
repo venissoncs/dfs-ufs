@@ -1,0 +1,1745 @@
+{
+  "FT01": {
+    "victims": [
+      "node1"
+    ],
+    "how": "kill",
+    "affected_chunks": 18,
+    "lost_volume_MB": 37.75,
+    "t_fail": 1795801471.592368,
+    "t_detect": {
+      "node1": 1795801482.134191
+    },
+    "t_recovered": 1795801483.9945843,
+    "detection_sec": {
+      "node1": 10.542
+    },
+    "detection_max_sec": 10.542,
+    "recovery_total_sec": 12.402,
+    "repair_sec": 1.86,
+    "bytes_copied": 37748736,
+    "rereplication_MBps": 20.29,
+    "min_live_replicas_reached": 2,
+    "vulnerability_window_sec": 12.402,
+    "window_seen_by_controller_sec": 1.86,
+    "samples": [
+      {
+        "t": 0.013,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 0.304,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 0.584,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 0.865,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 1.161,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 1.441,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 1.733,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 2.027,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 2.323,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 2.619,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 2.93,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 3.243,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 3.537,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 3.817,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 4.113,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 4.394,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 4.672,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 4.968,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 5.265,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 5.544,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 5.839,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 6.136,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 6.433,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 6.731,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 7.01,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 7.307,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 7.587,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 7.887,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 8.185,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 8.467,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 8.747,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 9.024,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 9.306,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 9.589,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 9.87,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 10.152,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 10.463,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 10.741,
+        "min_live_real": 2,
+        "under_replicated_real": 18,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 11.071,
+        "min_live_real": 2,
+        "under_replicated_real": 13,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 73400320,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 11.414,
+        "min_live_real": 2,
+        "under_replicated_real": 10,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 79691776,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 11.774,
+        "min_live_real": 2,
+        "under_replicated_real": 7,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 85983232,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 12.073,
+        "min_live_real": 2,
+        "under_replicated_real": 4,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 92274688,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 12.402,
+        "min_live_real": 3,
+        "under_replicated_real": 0,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 100663296,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 12.696,
+        "min_live_real": 3,
+        "under_replicated_real": 0,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 100663296,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 13.005,
+        "min_live_real": 3,
+        "under_replicated_real": 0,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 100663296,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      }
+    ],
+    "load_window": {
+      "window_sec": 12.4,
+      "ops": 307,
+      "read": {
+        "ops": 307,
+        "ok": 307,
+        "availability": 1.0,
+        "throughput_MBps": 51.912,
+        "ops_per_sec": 24.754,
+        "latency_mean_ms": 80.7,
+        "latency_p95_ms": 104.86,
+        "wrong_hash": 0
+      },
+      "write": {
+        "ops": 0,
+        "ok": 0,
+        "availability": null,
+        "throughput_MBps": 0.0,
+        "ops_per_sec": 0.0,
+        "latency_mean_ms": null,
+        "latency_p95_ms": null,
+        "wrong_hash": 0
+      },
+      "all": {
+        "ops": 307,
+        "ok": 307,
+        "availability": 1.0,
+        "throughput_MBps": 51.912,
+        "ops_per_sec": 24.754,
+        "latency_mean_ms": 80.7,
+        "latency_p95_ms": 104.86,
+        "wrong_hash": 0
+      }
+    },
+    "verify": {
+      "total": 30,
+      "ok": 30,
+      "wrong_hash": 0,
+      "unreadable": 0,
+      "integrity_rate": 1.0,
+      "examples": [],
+      "duration_sec": 0.92
+    },
+    "generator": {
+      "generator_cpu_sec": 13.81,
+      "wall_sec": 18.18,
+      "generator_cpu_cores_used": 0.76,
+      "cpu_count": 12
+    }
+  },
+  "FT02": {
+    "victims": [
+      "node2",
+      "node1"
+    ],
+    "how": "kill",
+    "affected_chunks": 28,
+    "lost_volume_MB": 58.72,
+    "t_fail": 1795801498.081354,
+    "t_detect": {
+      "node2": 1795801509.346342,
+      "node1": 1795801509.347547
+    },
+    "t_recovered": 1795801513.2112606,
+    "detection_sec": {
+      "node2": 11.265,
+      "node1": 11.266
+    },
+    "detection_max_sec": 11.266,
+    "recovery_total_sec": 15.13,
+    "repair_sec": 3.864,
+    "bytes_copied": 77594624,
+    "rereplication_MBps": 20.08,
+    "min_live_replicas_reached": 1,
+    "vulnerability_window_sec": 15.13,
+    "window_seen_by_controller_sec": 3.864,
+    "samples": [
+      {
+        "t": 0.018,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 0.299,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 0.579,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 0.86,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 1.17,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 1.482,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 1.781,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 2.062,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 2.357,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 2.653,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 2.949,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 3.264,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 3.562,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 3.844,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 4.109,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 4.403,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 4.7,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 5.014,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 5.309,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 5.64,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 5.94,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 6.252,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 6.549,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 6.846,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 7.142,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 7.455,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 7.735,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 8.001,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 8.296,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 8.607,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 8.907,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 9.203,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 9.5,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 9.766,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 10.078,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 10.358,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 10.626,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 10.906,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "SUSPEITO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 11.203,
+        "min_live_real": 1,
+        "under_replicated_real": 28,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "MORTO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 11.591,
+        "min_live_real": 1,
+        "under_replicated_real": 27,
+        "min_live_controller_view": 1,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 69206016,
+        "nodes_by_state": {
+          "MORTO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 11.952,
+        "min_live_real": 1,
+        "under_replicated_real": 25,
+        "min_live_controller_view": 1,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 77594624,
+        "nodes_by_state": {
+          "MORTO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 12.294,
+        "min_live_real": 1,
+        "under_replicated_real": 23,
+        "min_live_controller_view": 1,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 85983232,
+        "nodes_by_state": {
+          "MORTO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 12.699,
+        "min_live_real": 1,
+        "under_replicated_real": 21,
+        "min_live_controller_view": 1,
+        "ongoing_replications": 2,
+        "bytes_copied_total": 96468992,
+        "nodes_by_state": {
+          "MORTO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 13.119,
+        "min_live_real": 2,
+        "under_replicated_real": 17,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 102760448,
+        "nodes_by_state": {
+          "MORTO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 13.417,
+        "min_live_real": 2,
+        "under_replicated_real": 15,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 109051904,
+        "nodes_by_state": {
+          "MORTO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 13.744,
+        "min_live_real": 2,
+        "under_replicated_real": 12,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 115343360,
+        "nodes_by_state": {
+          "MORTO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 14.104,
+        "min_live_real": 2,
+        "under_replicated_real": 8,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 121634816,
+        "nodes_by_state": {
+          "MORTO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 14.447,
+        "min_live_real": 2,
+        "under_replicated_real": 5,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 130023424,
+        "nodes_by_state": {
+          "MORTO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 14.789,
+        "min_live_real": 2,
+        "under_replicated_real": 1,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 138412032,
+        "nodes_by_state": {
+          "MORTO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 15.13,
+        "min_live_real": 3,
+        "under_replicated_real": 0,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 140509184,
+        "nodes_by_state": {
+          "MORTO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 15.428,
+        "min_live_real": 3,
+        "under_replicated_real": 0,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 140509184,
+        "nodes_by_state": {
+          "MORTO": 2,
+          "VIVO": 3
+        }
+      },
+      {
+        "t": 15.727,
+        "min_live_real": 3,
+        "under_replicated_real": 0,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 140509184,
+        "nodes_by_state": {
+          "MORTO": 2,
+          "VIVO": 3
+        }
+      }
+    ],
+    "verify": {
+      "total": 30,
+      "ok": 30,
+      "wrong_hash": 0,
+      "unreadable": 0,
+      "integrity_rate": 1.0,
+      "examples": [],
+      "duration_sec": 0.93
+    }
+  },
+  "FT03": {
+    "victims": [
+      2,
+      4,
+      5
+    ],
+    "lost_chunks": [
+      "38b823d0-e340-438b-9280-14016e1ebe07",
+      "54755c89-cdbe-4819-a90c-bc45f09b7043",
+      "6b838c92-6c9d-40d9-873c-c11e8c45b852",
+      "70649bc5-4c16-4420-a120-01691af83675",
+      "bc47feec-702b-46ef-98be-ef5162bf664d",
+      "d1fb2cd4-4b2d-4434-902e-202d5ec4997f",
+      "f1b988aa-7988-4533-b0f1-1a3f6189abed"
+    ],
+    "verify_during": {
+      "total": 30,
+      "ok": 23,
+      "wrong_hash": 0,
+      "unreadable": 7,
+      "integrity_rate": 0.766667,
+      "examples": [
+        "/ft/FT03/f00000.bin: nenhuma réplica íntegra para o bloco 38b823d0-e340-438b-9280-14016e1ebe07",
+        "/ft/FT03/f00002.bin: nenhuma réplica íntegra para o bloco bc47feec-702b-46ef-98be-ef5162bf664d",
+        "/ft/FT03/f00009.bin: nenhuma réplica íntegra para o bloco f1b988aa-7988-4533-b0f1-1a3f6189abed",
+        "/ft/FT03/f00013.bin: nenhuma réplica íntegra para o bloco d1fb2cd4-4b2d-4434-902e-202d5ec4997f",
+        "/ft/FT03/f00024.bin: nenhuma réplica íntegra para o bloco 70649bc5-4c16-4420-a120-01691af83675"
+      ],
+      "duration_sec": 0.69
+    },
+    "verify_after": {
+      "total": 30,
+      "ok": 30,
+      "wrong_hash": 0,
+      "unreadable": 0,
+      "integrity_rate": 1.0,
+      "examples": [],
+      "duration_sec": 1.04
+    }
+  },
+  "FT04": {
+    "node": "node1",
+    "disk": "disk1",
+    "affected": 10,
+    "t_fail": 1795801558.6969016,
+    "detection_sec": 1.9006164073944092,
+    "t_recovered": 1795801561.7302034,
+    "samples": [
+      {
+        "t": 0.001,
+        "min_live_real": 2,
+        "under_replicated_real": 10,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 0.273,
+        "min_live_real": 2,
+        "under_replicated_real": 10,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 0.567,
+        "min_live_real": 2,
+        "under_replicated_real": 10,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 0.863,
+        "min_live_real": 2,
+        "under_replicated_real": 10,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 1.131,
+        "min_live_real": 2,
+        "under_replicated_real": 10,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 1.44,
+        "min_live_real": 2,
+        "under_replicated_real": 10,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 1.753,
+        "min_live_real": 2,
+        "under_replicated_real": 10,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 62914560,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 2.051,
+        "min_live_real": 2,
+        "under_replicated_real": 9,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 65011712,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 2.365,
+        "min_live_real": 2,
+        "under_replicated_real": 5,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 3,
+        "bytes_copied_total": 73400320,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 2.705,
+        "min_live_real": 2,
+        "under_replicated_real": 2,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 81788928,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      },
+      {
+        "t": 3.033,
+        "min_live_real": 3,
+        "under_replicated_real": 0,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 83886080,
+        "nodes_by_state": {
+          "VIVO": 5
+        }
+      }
+    ],
+    "verify": {
+      "total": 30,
+      "ok": 30,
+      "wrong_hash": 0,
+      "unreadable": 0,
+      "integrity_rate": 1.0,
+      "examples": [],
+      "duration_sec": 0.92
+    }
+  },
+  "FT05": {
+    "chunk": "a75ac866-d716-484a-8aba-37f3f24e45ac",
+    "detect_sec": 20.242395401000977,
+    "fix_sec": 0.3670499324798584,
+    "verify": {
+      "total": 30,
+      "ok": 30,
+      "wrong_hash": 0,
+      "unreadable": 0,
+      "integrity_rate": 1.0,
+      "examples": [],
+      "duration_sec": 1.05
+    }
+  },
+  "FT06": {
+    "read_ok": true,
+    "latency_ms": 126.50775909423828,
+    "fix_sec": 0.21364593505859375,
+    "verify": {
+      "total": 30,
+      "ok": 30,
+      "wrong_hash": 0,
+      "unreadable": 0,
+      "integrity_rate": 1.0,
+      "examples": [],
+      "duration_sec": 0.93
+    }
+  },
+  "FT07": {
+    "recovery": {
+      "victims": [
+        "node1"
+      ],
+      "how": "kill",
+      "affected_chunks": 19,
+      "lost_volume_MB": 39.85,
+      "t_fail": 1795801618.416762,
+      "t_detect": {
+        "node1": 1795801628.659157
+      },
+      "t_recovered": 1795801630.2179217,
+      "detection_sec": {
+        "node1": 10.242
+      },
+      "detection_max_sec": 10.242,
+      "recovery_total_sec": 11.801,
+      "repair_sec": 1.559,
+      "bytes_copied": 39845888,
+      "rereplication_MBps": 25.56,
+      "min_live_replicas_reached": 2,
+      "vulnerability_window_sec": 11.801,
+      "window_seen_by_controller_sec": 1.559
+    },
+    "reconciled": {
+      "timestamp": "2026-11-27T17:47:12.105052+00:00",
+      "level": "INFO",
+      "component": "controller",
+      "event": "NODE_RECONCILED",
+      "target_id": "node1",
+      "reused_chunks": 0,
+      "obsolete_chunks": 19,
+      "missing_chunks": 0,
+      "_t": 1795801632.105052
+    },
+    "leftover": 0,
+    "verify": {
+      "total": 30,
+      "ok": 30,
+      "wrong_hash": 0,
+      "unreadable": 0,
+      "integrity_rate": 1.0,
+      "examples": [],
+      "duration_sec": 1.03
+    }
+  },
+  "FT09": {
+    "ongoing_at_crash": 1,
+    "orphan_pending": 0,
+    "t_recovered": 1795801682.178585,
+    "verify": {
+      "total": 40,
+      "ok": 40,
+      "wrong_hash": 0,
+      "unreadable": 0,
+      "integrity_rate": 1.0,
+      "examples": [],
+      "duration_sec": 2.16
+    },
+    "samples": [
+      {
+        "t": 13.628,
+        "min_live_real": 2,
+        "under_replicated_real": 25,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 4194304,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 13.932,
+        "min_live_real": 2,
+        "under_replicated_real": 23,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 12582912,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 14.241,
+        "min_live_real": 2,
+        "under_replicated_real": 22,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 16777216,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 14.522,
+        "min_live_real": 2,
+        "under_replicated_real": 20,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 25165824,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 14.834,
+        "min_live_real": 2,
+        "under_replicated_real": 19,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 29360128,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 15.132,
+        "min_live_real": 2,
+        "under_replicated_real": 17,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 37748736,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 15.413,
+        "min_live_real": 2,
+        "under_replicated_real": 16,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 41943040,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 15.693,
+        "min_live_real": 2,
+        "under_replicated_real": 14,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 50331648,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 15.975,
+        "min_live_real": 2,
+        "under_replicated_real": 13,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 54525952,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 16.273,
+        "min_live_real": 2,
+        "under_replicated_real": 12,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 58720256,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 16.553,
+        "min_live_real": 2,
+        "under_replicated_real": 10,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 67108864,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 16.928,
+        "min_live_real": 2,
+        "under_replicated_real": 9,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 71303168,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 17.208,
+        "min_live_real": 2,
+        "under_replicated_real": 7,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 79691776,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 17.504,
+        "min_live_real": 2,
+        "under_replicated_real": 6,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 83886080,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 17.785,
+        "min_live_real": 2,
+        "under_replicated_real": 4,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 92274688,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 18.113,
+        "min_live_real": 2,
+        "under_replicated_real": 2,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 100663296,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 18.441,
+        "min_live_real": 2,
+        "under_replicated_real": 1,
+        "min_live_controller_view": 2,
+        "ongoing_replications": 1,
+        "bytes_copied_total": 104857600,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      },
+      {
+        "t": 18.721,
+        "min_live_real": 3,
+        "under_replicated_real": 0,
+        "min_live_controller_view": 3,
+        "ongoing_replications": 0,
+        "bytes_copied_total": 109051904,
+        "nodes_by_state": {
+          "MORTO": 1,
+          "VIVO": 4
+        }
+      }
+    ]
+  },
+  "FT10": {
+    "abort_after_sec": 123.76513290405273,
+    "orphan_blocks": 0
+  },
+  "FT11": {
+    "writes": 15,
+    "ok": 15,
+    "errors": [],
+    "failed_targets": 2,
+    "verify": {
+      "total": 45,
+      "ok": 45,
+      "wrong_hash": 0,
+      "unreadable": 0,
+      "integrity_rate": 1.0,
+      "examples": [],
+      "duration_sec": 1.44
+    }
+  }
+}

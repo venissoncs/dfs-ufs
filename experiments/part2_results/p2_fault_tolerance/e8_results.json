@@ -1,0 +1,498 @@
+{
+  "environment": {
+    "date_utc": "2026-11-27T18:19:21.772168+00:00",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "cpu_count": 12,
+    "memory_gb": null,
+    "python": "3.10.4",
+    "httpx": "0.28.1",
+    "git": {
+      "commit": "81b70a630614e76800864a2f021a1b8f5fe0585b",
+      "describe": "parte2-v1",
+      "branch": "main"
+    },
+    "deployment": "1 controlador + N storage nodes como processos locais na MESMA máquina física (rede = loopback; discos = pastas no mesmo disco físico)"
+  },
+  "config_overrides": {},
+  "params": {
+    "what": "e8",
+    "quick": false,
+    "fast_heartbeat": false,
+    "reps": 3,
+    "out": null,
+    "only": "",
+    "skip_long": false,
+    "volumes_mb": "250,500,1000",
+    "limits": "1,3,6",
+    "nodes": "5,8",
+    "file_mb": 8,
+    "discard_first": false,
+    "no_verify": false,
+    "clients": 4,
+    "op_mb": 1,
+    "write_ratio": 0.3,
+    "warm": 20,
+    "post": 20,
+    "pre": 20,
+    "prefill_mb": 400
+  },
+  "summary": {
+    "discovery_sec": {
+      "mean": 1.3043,
+      "stdev": 0.0665,
+      "ci95": 0.1651,
+      "min": 1.23,
+      "max": 1.358,
+      "n": 3
+    },
+    "first_data_sec": {
+      "mean": 1.696,
+      "stdev": 0.0828,
+      "ci95": 0.2058,
+      "min": 1.625,
+      "max": 1.787,
+      "n": 3
+    },
+    "new_node_replica_share_after_join": {
+      "mean": 0.3352,
+      "stdev": 0.0007,
+      "ci95": 0.0017,
+      "min": 0.3345,
+      "max": 0.3359,
+      "n": 3
+    },
+    "lat_before_ms": {
+      "mean": 212.66,
+      "stdev": 18.8695,
+      "ci95": 46.8783,
+      "min": 197.58,
+      "max": 233.82,
+      "n": 3
+    },
+    "lat_after_ms": {
+      "mean": 221.8767,
+      "stdev": 27.7678,
+      "ci95": 68.9846,
+      "min": 196.52,
+      "max": 251.55,
+      "n": 3
+    },
+    "p95_before_ms": {
+      "mean": 603.6267,
+      "stdev": 11.4305,
+      "ci95": 28.3972,
+      "min": 590.43,
+      "max": 610.43,
+      "n": 3
+    },
+    "p95_after_ms": {
+      "mean": 661.4,
+      "stdev": 94.8474,
+      "ci95": 235.6331,
+      "min": 604.82,
+      "max": 770.9,
+      "n": 3
+    },
+    "MBps_before": {
+      "mean": 19.779,
+      "stdev": 1.6348,
+      "ci95": 4.0613,
+      "min": 17.949,
+      "max": 21.095,
+      "n": 3
+    },
+    "MBps_after": {
+      "mean": 18.9967,
+      "stdev": 2.4825,
+      "ci95": 6.1674,
+      "min": 16.358,
+      "max": 21.286,
+      "n": 3
+    }
+  },
+  "runs": [
+    {
+      "rep": 1,
+      "clients": 4,
+      "discovery_sec": 1.23,
+      "first_data_sec": 1.676,
+      "new_node_replica_share_after_join": 0.3345,
+      "fair_share": 0.1667,
+      "new_node_replicas_end": 94,
+      "before": {
+        "window_sec": 17.0,
+        "ops": 291,
+        "read": {
+          "ops": 210,
+          "ok": 210,
+          "availability": 1.0,
+          "throughput_MBps": 12.953,
+          "ops_per_sec": 12.353,
+          "latency_mean_ms": 66.53,
+          "latency_p95_ms": 134.17,
+          "wrong_hash": 0
+        },
+        "write": {
+          "ops": 81,
+          "ok": 81,
+          "availability": 1.0,
+          "throughput_MBps": 4.996,
+          "ops_per_sec": 4.765,
+          "latency_mean_ms": 667.53,
+          "latency_p95_ms": 2836.24,
+          "wrong_hash": 0
+        },
+        "all": {
+          "ops": 291,
+          "ok": 291,
+          "availability": 1.0,
+          "throughput_MBps": 17.949,
+          "ops_per_sec": 17.118,
+          "latency_mean_ms": 233.82,
+          "latency_p95_ms": 610.02,
+          "wrong_hash": 0
+        }
+      },
+      "during_join": {
+        "window_sec": 1.68,
+        "ops": 29,
+        "read": {
+          "ops": 19,
+          "ok": 19,
+          "availability": 1.0,
+          "throughput_MBps": 11.885,
+          "ops_per_sec": 11.335,
+          "latency_mean_ms": 88.28,
+          "latency_p95_ms": 145.17,
+          "wrong_hash": 0
+        },
+        "write": {
+          "ops": 10,
+          "ok": 10,
+          "availability": 1.0,
+          "throughput_MBps": 6.255,
+          "ops_per_sec": 5.966,
+          "latency_mean_ms": 619.92,
+          "latency_p95_ms": 877.62,
+          "wrong_hash": 0
+        },
+        "all": {
+          "ops": 29,
+          "ok": 29,
+          "availability": 1.0,
+          "throughput_MBps": 18.14,
+          "ops_per_sec": 17.3,
+          "latency_mean_ms": 271.6,
+          "latency_p95_ms": 743.66,
+          "wrong_hash": 0
+        }
+      },
+      "after": {
+        "window_sec": 20.0,
+        "ops": 312,
+        "read": {
+          "ops": 223,
+          "ok": 223,
+          "availability": 1.0,
+          "throughput_MBps": 11.692,
+          "ops_per_sec": 11.15,
+          "latency_mean_ms": 71.37,
+          "latency_p95_ms": 161.59,
+          "wrong_hash": 0
+        },
+        "write": {
+          "ops": 89,
+          "ok": 89,
+          "availability": 1.0,
+          "throughput_MBps": 4.666,
+          "ops_per_sec": 4.45,
+          "latency_mean_ms": 703.0,
+          "latency_p95_ms": 1809.89,
+          "wrong_hash": 0
+        },
+        "all": {
+          "ops": 312,
+          "ok": 312,
+          "availability": 1.0,
+          "throughput_MBps": 16.358,
+          "ops_per_sec": 15.6,
+          "latency_mean_ms": 251.55,
+          "latency_p95_ms": 770.9,
+          "wrong_hash": 0
+        }
+      },
+      "lat_before_ms": 233.82,
+      "lat_after_ms": 251.55,
+      "p95_before_ms": 610.02,
+      "p95_after_ms": 770.9,
+      "MBps_before": 17.949,
+      "MBps_after": 16.358,
+      "errors": 0,
+      "generator": {
+        "generator_cpu_sec": 9.33,
+        "wall_sec": 42.02,
+        "generator_cpu_cores_used": 0.22,
+        "cpu_count": 12
+      },
+      "t_spawn_rel": 20.004,
+      "t_register_rel": 21.234,
+      "t_first_data_rel": 21.68
+    },
+    {
+      "rep": 2,
+      "clients": 4,
+      "discovery_sec": 1.325,
+      "first_data_sec": 1.787,
+      "new_node_replica_share_after_join": 0.3359,
+      "fair_share": 0.1667,
+      "new_node_replicas_end": 131,
+      "before": {
+        "window_sec": 17.0,
+        "ops": 329,
+        "read": {
+          "ops": 227,
+          "ok": 227,
+          "availability": 1.0,
+          "throughput_MBps": 14.002,
+          "ops_per_sec": 13.353,
+          "latency_mean_ms": 67.43,
+          "latency_p95_ms": 138.49,
+          "wrong_hash": 0
+        },
+        "write": {
+          "ops": 102,
+          "ok": 102,
+          "availability": 1.0,
+          "throughput_MBps": 6.291,
+          "ops_per_sec": 6.0,
+          "latency_mean_ms": 516.27,
+          "latency_p95_ms": 731.01,
+          "wrong_hash": 0
+        },
+        "all": {
+          "ops": 329,
+          "ok": 329,
+          "availability": 1.0,
+          "throughput_MBps": 20.293,
+          "ops_per_sec": 19.353,
+          "latency_mean_ms": 206.58,
+          "latency_p95_ms": 610.43,
+          "wrong_hash": 0
+        }
+      },
+      "during_join": {
+        "window_sec": 1.79,
+        "ops": 42,
+        "read": {
+          "ops": 31,
+          "ok": 31,
+          "availability": 1.0,
+          "throughput_MBps": 18.191,
+          "ops_per_sec": 17.348,
+          "latency_mean_ms": 63.78,
+          "latency_p95_ms": 104.69,
+          "wrong_hash": 0
+        },
+        "write": {
+          "ops": 11,
+          "ok": 11,
+          "availability": 1.0,
+          "throughput_MBps": 6.455,
+          "ops_per_sec": 6.156,
+          "latency_mean_ms": 505.26,
+          "latency_p95_ms": 727.27,
+          "wrong_hash": 0
+        },
+        "all": {
+          "ops": 42,
+          "ok": 42,
+          "availability": 1.0,
+          "throughput_MBps": 24.645,
+          "ops_per_sec": 23.503,
+          "latency_mean_ms": 179.41,
+          "latency_p95_ms": 601.06,
+          "wrong_hash": 0
+        }
+      },
+      "after": {
+        "window_sec": 20.0,
+        "ops": 369,
+        "read": {
+          "ops": 243,
+          "ok": 243,
+          "availability": 1.0,
+          "throughput_MBps": 12.74,
+          "ops_per_sec": 12.15,
+          "latency_mean_ms": 66.03,
+          "latency_p95_ms": 133.68,
+          "wrong_hash": 0
+        },
+        "write": {
+          "ops": 126,
+          "ok": 126,
+          "availability": 1.0,
+          "throughput_MBps": 6.606,
+          "ops_per_sec": 6.3,
+          "latency_mean_ms": 509.79,
+          "latency_p95_ms": 716.45,
+          "wrong_hash": 0
+        },
+        "all": {
+          "ops": 369,
+          "ok": 369,
+          "availability": 1.0,
+          "throughput_MBps": 19.346,
+          "ops_per_sec": 18.45,
+          "latency_mean_ms": 217.56,
+          "latency_p95_ms": 604.82,
+          "wrong_hash": 0
+        }
+      },
+      "lat_before_ms": 206.58,
+      "lat_after_ms": 217.56,
+      "p95_before_ms": 610.43,
+      "p95_after_ms": 604.82,
+      "MBps_before": 20.293,
+      "MBps_after": 19.346,
+      "errors": 0,
+      "generator": {
+        "generator_cpu_sec": 9.33,
+        "wall_sec": 42.21,
+        "generator_cpu_cores_used": 0.22,
+        "cpu_count": 12
+      },
+      "t_spawn_rel": 20.011,
+      "t_register_rel": 21.336,
+      "t_first_data_rel": 21.798
+    },
+    {
+      "rep": 3,
+      "clients": 4,
+      "discovery_sec": 1.358,
+      "first_data_sec": 1.625,
+      "new_node_replica_share_after_join": 0.3351,
+      "fair_share": 0.1667,
+      "new_node_replicas_end": 131,
+      "before": {
+        "window_sec": 17.0,
+        "ops": 342,
+        "read": {
+          "ops": 236,
+          "ok": 236,
+          "availability": 1.0,
+          "throughput_MBps": 14.557,
+          "ops_per_sec": 13.882,
+          "latency_mean_ms": 69.36,
+          "latency_p95_ms": 131.91,
+          "wrong_hash": 0
+        },
+        "write": {
+          "ops": 106,
+          "ok": 106,
+          "availability": 1.0,
+          "throughput_MBps": 6.538,
+          "ops_per_sec": 6.235,
+          "latency_mean_ms": 483.06,
+          "latency_p95_ms": 709.07,
+          "wrong_hash": 0
+        },
+        "all": {
+          "ops": 342,
+          "ok": 342,
+          "availability": 1.0,
+          "throughput_MBps": 21.095,
+          "ops_per_sec": 20.118,
+          "latency_mean_ms": 197.58,
+          "latency_p95_ms": 590.43,
+          "wrong_hash": 0
+        }
+      },
+      "during_join": {
+        "window_sec": 1.63,
+        "ops": 34,
+        "read": {
+          "ops": 23,
+          "ok": 23,
+          "availability": 1.0,
+          "throughput_MBps": 14.839,
+          "ops_per_sec": 14.152,
+          "latency_mean_ms": 63.27,
+          "latency_p95_ms": 103.93,
+          "wrong_hash": 0
+        },
+        "write": {
+          "ops": 11,
+          "ok": 11,
+          "availability": 1.0,
+          "throughput_MBps": 7.097,
+          "ops_per_sec": 6.768,
+          "latency_mean_ms": 474.98,
+          "latency_p95_ms": 622.78,
+          "wrong_hash": 0
+        },
+        "all": {
+          "ops": 34,
+          "ok": 34,
+          "availability": 1.0,
+          "throughput_MBps": 21.936,
+          "ops_per_sec": 20.92,
+          "latency_mean_ms": 196.47,
+          "latency_p95_ms": 540.51,
+          "wrong_hash": 0
+        }
+      },
+      "after": {
+        "window_sec": 20.0,
+        "ops": 406,
+        "read": {
+          "ops": 280,
+          "ok": 280,
+          "availability": 1.0,
+          "throughput_MBps": 14.68,
+          "ops_per_sec": 14.0,
+          "latency_mean_ms": 61.46,
+          "latency_p95_ms": 122.77,
+          "wrong_hash": 0
+        },
+        "write": {
+          "ops": 126,
+          "ok": 126,
+          "availability": 1.0,
+          "throughput_MBps": 6.606,
+          "ops_per_sec": 6.3,
+          "latency_mean_ms": 496.66,
+          "latency_p95_ms": 772.01,
+          "wrong_hash": 0
+        },
+        "all": {
+          "ops": 406,
+          "ok": 406,
+          "availability": 1.0,
+          "throughput_MBps": 21.286,
+          "ops_per_sec": 20.3,
+          "latency_mean_ms": 196.52,
+          "latency_p95_ms": 608.48,
+          "wrong_hash": 0
+        }
+      },
+      "lat_before_ms": 197.58,
+      "lat_after_ms": 196.52,
+      "p95_before_ms": 590.43,
+      "p95_after_ms": 608.48,
+      "MBps_before": 21.095,
+      "MBps_after": 21.286,
+      "errors": 0,
+      "generator": {
+        "generator_cpu_sec": 10.64,
+        "wall_sec": 41.88,
+        "generator_cpu_cores_used": 0.25,
+        "cpu_count": 12
+      },
+      "t_spawn_rel": 20.006,
+      "t_register_rel": 21.364,
+      "t_first_data_rel": 21.632
+    }
+  ]
+}

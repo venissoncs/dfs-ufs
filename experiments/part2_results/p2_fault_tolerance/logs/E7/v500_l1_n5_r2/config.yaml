@@ -1,0 +1,18 @@
+allow_under_replicated_writes: true
+chunk_size_bytes: 4194304
+encryption:
+  algorithm: AES-256-GCM
+  enabled: true
+  key_hex: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+hash_algorithm: sha256
+heartbeat:
+  dead_timeout_sec: 12
+  interval_sec: 3
+  suspect_timeout_sec: 7
+replication_factor: 3
+storage:
+  disk_usage_limit_percent: 90.0
+  max_concurrent_replications: 1
+  placement_policy: most_free_space
+  scrubbing_interval_sec: 30
+write_quorum: 2
