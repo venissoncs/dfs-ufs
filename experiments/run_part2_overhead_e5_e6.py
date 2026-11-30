@@ -9,12 +9,13 @@ Executa:
   salvando dados brutos, sumários e gráficos em experiments/part2_results/p4_overhead/.
 """
 import argparse
+import csv
 import os
 import sys
 import time
 import uuid
 from pathlib import Path
-from typing import Dict
+from typing import Dict, Optional
 
 import httpx
 import matplotlib.pyplot as plt
@@ -87,7 +88,9 @@ def _transfer_once(
         if encrypt:
             part = encrypt_aes_gcm(part, TEST_AES_KEY_HEX)
         cid = str(uuid.uuid4())
-        c_hash = compute_sha256(part) if hash_mode in ("chunk_only", "full") else ("0" * 64)
+        # O Storage Node valida X-Expected-Hash em trânsito no PUT;
+        # a variação entre os modos de E6 mede o custo das verificações de integridade no cliente (file_hash + GET).
+        c_hash = compute_sha256(part)
         chunks_payload.append((cid, c_hash, part))
         chunks_spec.append({"index": idx, "chunk_id": cid, "size": len(part), "hash": c_hash})
 
@@ -228,7 +231,7 @@ def run_e5(file_size_mb: int, valid_reps: int) -> Dict:
 def run_e6(file_size_mb: int, valid_reps: int) -> Dict:
     """
     E6 — Custo do hash e da criptografia (N=3 fixo):
-    1. Sem hash e sem criptografia (baseline bruto do protocolo)
+    1. Sem verificação de hash no cliente e sem criptografia
     2. Hash apenas por chunk (SHA-256 por bloco), sem criptografia
     3. Hash completo (SHA-256 por bloco + arquivo completo), sem criptografia
     4. Hash completo (SHA-256) + Criptografia AES-256-GCM no cliente
@@ -238,7 +241,7 @@ def run_e6(file_size_mb: int, valid_reps: int) -> Dict:
     summary_by_mode = {}
 
     modes = [
-        ("sem_hash_sem_cripto", "Sem Hash / Sem Cripto", "none", False),
+        ("sem_hash_sem_cripto", "Sem Hash Cliente / Sem Cripto", "none", False),
         ("hash_chunk_sem_cripto", "Hash por Chunk (SHA-256)", "chunk_only", False),
         ("hash_completo_sem_cripto", "Hash Completo (SHA-256)", "full", False),
         ("hash_completo_aes256gcm", "SHA-256 + AES-256-GCM", "full", True),
@@ -383,16 +386,50 @@ def plot_charts(e5: Dict, e6: Dict) -> None:
     plt.close()
 
 
+def _load_e5_from_csv(file_size_mb: int, valid_reps: int) -> Optional[Dict]:
+    csv_path = RESULTS_DIR / "e5_runs.csv"
+    if not csv_path.exists():
+        return None
+    rows = list(csv.DictReader(csv_path.open(encoding="utf-8")))
+    if not rows:
+        return None
+    summary_by_n = {}
+    for n in [1, 2, 3, 4]:
+        valid = [r for r in rows if int(r["N"]) == n and r["warmup"] == "False"]
+        if len(valid) < valid_reps:
+            return None
+        summary_by_n[f"N={n}"] = {
+            "N": n,
+            "write_time_sec": mean_ci95([float(s["write_time_sec"]) for s in valid]),
+            "write_throughput_MBps": mean_ci95([float(s["write_throughput_MBps"]) for s in valid]),
+            "read_time_sec": mean_ci95([float(s["read_time_sec"]) for s in valid]),
+            "read_throughput_MBps": mean_ci95([float(s["read_throughput_MBps"]) for s in valid]),
+            "storage_overhead_ratio": mean_ci95([float(s["storage_overhead_ratio"]) for s in valid]),
+        }
+    return {
+        "file_size_mb": file_size_mb,
+        "valid_repetitions": valid_reps,
+        "warmup_discarded": True,
+        "by_replication_factor": summary_by_n,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description="Executa experimentos E5 e E6 (Pessoa 4)")
     parser.add_argument("--size-mb", type=int, default=20, help="Tamanho do arquivo de teste em MB (padrão: 20)")
     parser.add_argument("--reps", type=int, default=5, help="Número de repetições válidas após warm-up (padrão: 5)")
+    parser.add_argument("--reuse-e5", action="store_true", help="Reaproveita e5_runs.csv já coletado")
     args = parser.parse_args()
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     print(f"=== Iniciando Experimentos E5 e E6 ({args.size_mb} MB, {args.reps} repetições válidas + 1 warm-up) ===")
 
-    e5_summary = run_e5(file_size_mb=args.size_mb, valid_reps=args.reps)
+    e5_summary = _load_e5_from_csv(args.size_mb, args.reps) if args.reuse_e5 else None
+    if e5_summary is None:
+        e5_summary = run_e5(file_size_mb=args.size_mb, valid_reps=args.reps)
+    else:
+        print("  [E5] Reaproveitando medições válidas salvas em e5_runs.csv!")
+
     e6_summary = run_e6(file_size_mb=args.size_mb, valid_reps=args.reps)
 
     full_report = {
@@ -416,7 +453,8 @@ def main():
         print(
             f"  {v['label']}: write={fmt_ci(v['write_throughput_MBps'], ' MB/s')} | "
             f"read={fmt_ci(v['read_throughput_MBps'], ' MB/s')} | "
-            f"CPU_w={fmt_ci(v['write_cpu_pct'], '%')}"
+            f"CPU_w={fmt_ci(v['write_cpu_pct'], '%')} | "
+            f"CPU_r={fmt_ci(v['read_cpu_pct'], '%')}"
         )
     print("  Perdas percentuais:", e6_summary["throughput_loss_pct"])
     print(f"\nArquivos salvos em: {RESULTS_DIR}")
