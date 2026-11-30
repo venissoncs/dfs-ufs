@@ -1,6 +1,12 @@
 """
 PARTE 2 — Yasmim de Andrade Lima Sales (Pessoa 4: Sobrecarga E5 e E6 + Gráficos Estatísticos)
-Etapa 1: Estrutura base, instrumentação de disco/CPU e Experimento E5 (custo da replicação).
+Executa:
+- Experimento E5: Custo da replicação para N = 1, 2, 3 e 4 (tempo de escrita, vazão de escrita/leitura,
+  e sobrecarga de armazenamento = espaço consumido / dado original).
+- Experimento E6: Custo do hash (SHA-256) e da criptografia (AES-256-GCM) na escrita e leitura
+  (perda percentual de vazão e uso de CPU).
+- Repetições com descarte de warm-up, média e Intervalo de Confiança de 95% (t-Student),
+  salvando dados brutos, sumários e gráficos em experiments/part2_results/p4_overhead/.
 """
 import argparse
 import os
@@ -11,6 +17,8 @@ from pathlib import Path
 from typing import Dict
 
 import httpx
+import matplotlib.pyplot as plt
+import numpy as np
 import yaml
 
 REPO = Path(__file__).resolve().parent.parent
@@ -31,6 +39,7 @@ RESULTS_DIR = REPO / "experiments" / "part2_results" / "p4_overhead"
 CHARTS_DIR = RESULTS_DIR / "charts"
 LOGS_DIR = RESULTS_DIR / "logs"
 
+# Chave AES-256 de 32 bytes (64 hex chars) para o experimento E6
 TEST_AES_KEY_HEX = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
 
@@ -56,7 +65,12 @@ def _transfer_once(
     hash_mode: str = "full",
     encrypt: bool = False,
 ) -> Dict[str, float]:
-    """Executa 1 PUT e 1 GET completos medindo tempo, vazão, CPU e sobrecarga em disco."""
+    """
+    Executa 1 operação completa de escrita (PUT) e 1 de leitura (GET), medindo:
+    - tempo e vazão (MB/s) de escrita e leitura
+    - uso de CPU do cliente (process_time / wall_time)
+    - sobrecarga real de armazenamento nos discos (razão bytes_em_disco / bytes_originais)
+    """
     chunk_size = int(cluster.cfg.get("chunk_size_bytes", 4 * 1024 * 1024))
     disk_before = _disk_used_bytes(cluster)
 
@@ -157,7 +171,10 @@ def _transfer_once(
 
 
 def run_e5(file_size_mb: int, valid_reps: int) -> Dict:
-    """E5 — Custo da replicação: N = 1, 2, 3, 4 (com descarte de warm-up e IC 95%)."""
+    """
+    E5 — Custo da replicação: N = 1, 2, 3, 4.
+    Descarta a 1ª execução (warm-up) e coleta `valid_reps` medições válidas por nível N.
+    """
     raw_bytes = os.urandom(file_size_mb * 1024 * 1024)
     all_runs = []
     summary_by_n = {}
@@ -208,15 +225,201 @@ def run_e5(file_size_mb: int, valid_reps: int) -> Dict:
     }
 
 
+def run_e6(file_size_mb: int, valid_reps: int) -> Dict:
+    """
+    E6 — Custo do hash e da criptografia (N=3 fixo):
+    1. Sem hash e sem criptografia (baseline bruto do protocolo)
+    2. Hash apenas por chunk (SHA-256 por bloco), sem criptografia
+    3. Hash completo (SHA-256 por bloco + arquivo completo), sem criptografia
+    4. Hash completo (SHA-256) + Criptografia AES-256-GCM no cliente
+    """
+    raw_bytes = os.urandom(file_size_mb * 1024 * 1024)
+    all_runs = []
+    summary_by_mode = {}
+
+    modes = [
+        ("sem_hash_sem_cripto", "Sem Hash / Sem Cripto", "none", False),
+        ("hash_chunk_sem_cripto", "Hash por Chunk (SHA-256)", "chunk_only", False),
+        ("hash_completo_sem_cripto", "Hash Completo (SHA-256)", "full", False),
+        ("hash_completo_aes256gcm", "SHA-256 + AES-256-GCM", "full", True),
+    ]
+
+    with LocalCluster(LOGS_DIR / "E6", n_nodes=5, cfg_overrides={"replication_factor": 3, "write_quorum": 3}) as cluster:
+        cluster.start()
+        with httpx.Client(timeout=60.0) as http:
+            for key, label, hash_mode, enc in modes:
+                valid_samples = []
+                for rep_idx in range(valid_reps + 1):
+                    metrics = _transfer_once(
+                        http=http,
+                        cluster=cluster,
+                        raw_bytes=raw_bytes,
+                        remote_path=f"/bench/e6_{key}_r{rep_idx}.bin",
+                        replication_n=3,
+                        hash_mode=hash_mode,
+                        encrypt=enc,
+                    )
+                    row = {"experiment": "E6", "mode": key, "label": label, "run": rep_idx, "warmup": rep_idx == 0, **metrics}
+                    all_runs.append(row)
+                    if rep_idx > 0:
+                        valid_samples.append(metrics)
+                    print(
+                        f"  [E6 | {label} | run {rep_idx}{'(warmup)' if rep_idx == 0 else ''}] "
+                        f"write={metrics['write_throughput_MBps']:.2f} MB/s | "
+                        f"read={metrics['read_throughput_MBps']:.2f} MB/s | "
+                        f"CPU_w={metrics['write_cpu_pct']:.1f}% CPU_r={metrics['read_cpu_pct']:.1f}%"
+                    )
+
+                summary_by_mode[key] = {
+                    "label": label,
+                    "hash_mode": hash_mode,
+                    "encrypted": enc,
+                    "write_throughput_MBps": mean_ci95([s["write_throughput_MBps"] for s in valid_samples]),
+                    "read_throughput_MBps": mean_ci95([s["read_throughput_MBps"] for s in valid_samples]),
+                    "write_cpu_pct": mean_ci95([s["write_cpu_pct"] for s in valid_samples]),
+                    "read_cpu_pct": mean_ci95([s["read_cpu_pct"] for s in valid_samples]),
+                    "storage_overhead_ratio": mean_ci95([s["storage_overhead_ratio"] for s in valid_samples]),
+                }
+
+    no_sec_w = summary_by_mode["sem_hash_sem_cripto"]["write_throughput_MBps"]["mean"]
+    hash_w = summary_by_mode["hash_completo_sem_cripto"]["write_throughput_MBps"]["mean"]
+    aes_w = summary_by_mode["hash_completo_aes256gcm"]["write_throughput_MBps"]["mean"]
+
+    no_sec_r = summary_by_mode["sem_hash_sem_cripto"]["read_throughput_MBps"]["mean"]
+    hash_r = summary_by_mode["hash_completo_sem_cripto"]["read_throughput_MBps"]["mean"]
+    aes_r = summary_by_mode["hash_completo_aes256gcm"]["read_throughput_MBps"]["mean"]
+
+    def pct_loss(base: float, target: float) -> float:
+        return round(((base - target) / base) * 100.0, 2) if base else 0.0
+
+    write_csv(RESULTS_DIR / "e6_runs.csv", all_runs)
+    return {
+        "file_size_mb": file_size_mb,
+        "replication_factor": 3,
+        "valid_repetitions": valid_reps,
+        "warmup_discarded": True,
+        "by_mode": summary_by_mode,
+        "throughput_loss_pct": {
+            "hash_vs_none_write_pct": pct_loss(no_sec_w, hash_w),
+            "hash_vs_none_read_pct": pct_loss(no_sec_r, hash_r),
+            "aes_vs_hash_only_write_pct": pct_loss(hash_w, aes_w),
+            "aes_vs_hash_only_read_pct": pct_loss(hash_r, aes_r),
+            "total_aes_hash_vs_none_write_pct": pct_loss(no_sec_w, aes_w),
+            "total_aes_hash_vs_none_read_pct": pct_loss(no_sec_r, aes_r),
+        },
+    }
+
+
+def plot_charts(e5: Dict, e6: Dict) -> None:
+    CHARTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # --- Gráfico E5: Vazão Escrita/Leitura + Sobrecarga de Armazenamento ---
+    e5_items = list(e5["by_replication_factor"].values())
+    labels_e5 = [f"N={it['N']}" for it in e5_items]
+    w_means = [it["write_throughput_MBps"]["mean"] for it in e5_items]
+    w_cis = [it["write_throughput_MBps"]["ci95"] for it in e5_items]
+    r_means = [it["read_throughput_MBps"]["mean"] for it in e5_items]
+    r_cis = [it["read_throughput_MBps"]["ci95"] for it in e5_items]
+    ov_means = [it["storage_overhead_ratio"]["mean"] for it in e5_items]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.8))
+    x = np.arange(len(labels_e5))
+    width = 0.35
+
+    ax1.bar(x - width / 2, w_means, width, yerr=w_cis, capsize=5, label="Escrita (PUT)", color="#1f77b4")
+    ax1.bar(x + width / 2, r_means, width, yerr=r_cis, capsize=5, label="Leitura (GET)", color="#2ca02c")
+    ax1.set_title(f"E5: Vazão vs. Replicação N ({e5['file_size_mb']} MB, IC 95%)")
+    ax1.set_ylabel("Vazão (MB/s)")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(labels_e5)
+    ax1.grid(axis="y", linestyle="--", alpha=0.5)
+    ax1.legend()
+
+    bars = ax2.bar(labels_e5, ov_means, width=0.5, color="#ff7f0e")
+    ax2.set_title("E5: Sobrecarga de Armazenamento (Espaço / Dado Original)")
+    ax2.set_ylabel("Fator de Consumo (x)")
+    ax2.set_ylim(0, max(ov_means) * 1.25)
+    ax2.grid(axis="y", linestyle="--", alpha=0.5)
+    for b, val in zip(bars, ov_means):
+        ax2.text(b.get_x() + b.get_width() / 2, val + 0.08, f"{val:.2f}x", ha="center", va="bottom", fontweight="bold")
+
+    plt.tight_layout()
+    plt.savefig(CHARTS_DIR / "e5_replication_overhead.png", dpi=160)
+    plt.close()
+
+    # --- Gráfico E6: Impacto de Hash e AES-256-GCM na Vazão e CPU ---
+    e6_items = list(e6["by_mode"].values())
+    labels_e6 = [it["label"] for it in e6_items]
+    w6_means = [it["write_throughput_MBps"]["mean"] for it in e6_items]
+    w6_cis = [it["write_throughput_MBps"]["ci95"] for it in e6_items]
+    r6_means = [it["read_throughput_MBps"]["mean"] for it in e6_items]
+    r6_cis = [it["read_throughput_MBps"]["ci95"] for it in e6_items]
+    cpu_w = [it["write_cpu_pct"]["mean"] for it in e6_items]
+    cpu_r = [it["read_cpu_pct"]["mean"] for it in e6_items]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.0))
+    x6 = np.arange(len(labels_e6))
+
+    ax1.bar(x6 - width / 2, w6_means, width, yerr=w6_cis, capsize=5, label="Escrita (PUT)", color="#d95f02")
+    ax1.bar(x6 + width / 2, r6_means, width, yerr=r6_cis, capsize=5, label="Leitura (GET)", color="#7570b3")
+    ax1.set_title(f"E6: Vazão por Configuração de Segurança (N=3, {e6['file_size_mb']} MB, IC 95%)")
+    ax1.set_ylabel("Vazão (MB/s)")
+    ax1.set_xticks(x6)
+    ax1.set_xticklabels(labels_e6, rotation=15, ha="right")
+    ax1.grid(axis="y", linestyle="--", alpha=0.5)
+    ax1.legend()
+
+    ax2.bar(x6 - width / 2, cpu_w, width, label="CPU Cliente — Escrita (%)", color="#e7298a")
+    ax2.bar(x6 + width / 2, cpu_r, width, label="CPU Cliente — Leitura (%)", color="#66a61e")
+    ax2.set_title("E6: Uso Médio de CPU do Cliente (%)")
+    ax2.set_ylabel("Uso de CPU (%)")
+    ax2.set_xticks(x6)
+    ax2.set_xticklabels(labels_e6, rotation=15, ha="right")
+    ax2.grid(axis="y", linestyle="--", alpha=0.5)
+    ax2.legend()
+
+    plt.tight_layout()
+    plt.savefig(CHARTS_DIR / "e6_crypto_hash_overhead.png", dpi=160)
+    plt.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description="Executa experimentos E5 e E6 (Pessoa 4)")
-    parser.add_argument("--size-mb", type=int, default=20, help="Tamanho do arquivo de teste em MB")
-    parser.add_argument("--reps", type=int, default=5, help="Repetições válidas após warm-up")
+    parser.add_argument("--size-mb", type=int, default=20, help="Tamanho do arquivo de teste em MB (padrão: 20)")
+    parser.add_argument("--reps", type=int, default=5, help="Número de repetições válidas após warm-up (padrão: 5)")
     args = parser.parse_args()
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    print(f"=== Iniciando Experimentos E5 e E6 ({args.size_mb} MB, {args.reps} repetições válidas + 1 warm-up) ===")
+
     e5_summary = run_e5(file_size_mb=args.size_mb, valid_reps=args.reps)
-    write_json(RESULTS_DIR / "e5_e6_results.json", {"environment": environment_info(), "E5": e5_summary})
+    e6_summary = run_e6(file_size_mb=args.size_mb, valid_reps=args.reps)
+
+    full_report = {
+        "environment": environment_info(),
+        "E5": e5_summary,
+        "E6": e6_summary,
+    }
+    write_json(RESULTS_DIR / "e5_e6_results.json", full_report)
+    plot_charts(e5_summary, e6_summary)
+
+    print("\n=== Resumo Final E5 ===")
+    for k, v in e5_summary["by_replication_factor"].items():
+        print(
+            f"  {k}: write={fmt_ci(v['write_throughput_MBps'], ' MB/s')} | "
+            f"read={fmt_ci(v['read_throughput_MBps'], ' MB/s')} | "
+            f"overhead={fmt_ci(v['storage_overhead_ratio'], 'x')}"
+        )
+
+    print("\n=== Resumo Final E6 ===")
+    for k, v in e6_summary["by_mode"].items():
+        print(
+            f"  {v['label']}: write={fmt_ci(v['write_throughput_MBps'], ' MB/s')} | "
+            f"read={fmt_ci(v['read_throughput_MBps'], ' MB/s')} | "
+            f"CPU_w={fmt_ci(v['write_cpu_pct'], '%')}"
+        )
+    print("  Perdas percentuais:", e6_summary["throughput_loss_pct"])
+    print(f"\nArquivos salvos em: {RESULTS_DIR}")
 
 
 if __name__ == "__main__":
