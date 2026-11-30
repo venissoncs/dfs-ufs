@@ -1,0 +1,25 @@
+experiment,mode,label,run,warmup,write_time_sec,write_throughput_MBps,read_time_sec,read_throughput_MBps,storage_consumed_bytes,storage_overhead_ratio,write_cpu_pct,read_cpu_pct
+E6,sem_hash_sem_cripto,Sem Hash Cliente / Sem Cripto,0,True,12.4451,1.685,0.4166,50.337,62915520,3.0,1.0,37.5
+E6,sem_hash_sem_cripto,Sem Hash Cliente / Sem Cripto,1,False,9.167,2.288,0.2894,72.46,62915520,3.0,0.85,48.59
+E6,sem_hash_sem_cripto,Sem Hash Cliente / Sem Cripto,2,False,9.9262,2.113,0.3639,57.635,62915520,3.0,1.26,60.12
+E6,sem_hash_sem_cripto,Sem Hash Cliente / Sem Cripto,3,False,8.8856,2.36,0.2982,70.334,62915520,3.0,0.88,57.64
+E6,sem_hash_sem_cripto,Sem Hash Cliente / Sem Cripto,4,False,10.8188,1.938,0.3245,64.634,62915520,3.0,1.44,62.6
+E6,sem_hash_sem_cripto,Sem Hash Cliente / Sem Cripto,5,False,11.905,1.762,0.2947,71.168,62915520,3.0,1.31,84.84
+E6,hash_chunk_sem_cripto,Hash por Chunk (SHA-256),0,True,11.0988,1.89,0.297,70.611,62915520,3.0,1.69,68.39
+E6,hash_chunk_sem_cripto,Hash por Chunk (SHA-256),1,False,12.3111,1.703,0.1818,115.355,62915520,3.0,0.51,60.16
+E6,hash_chunk_sem_cripto,Hash por Chunk (SHA-256),2,False,10.1364,2.069,0.2688,78.013,62915520,3.0,1.54,87.19
+E6,hash_chunk_sem_cripto,Hash por Chunk (SHA-256),3,False,9.7074,2.16,0.3603,58.208,62915520,3.0,1.61,52.04
+E6,hash_chunk_sem_cripto,Hash por Chunk (SHA-256),4,False,10.9768,1.911,0.3335,62.883,62915520,3.0,1.14,65.59
+E6,hash_chunk_sem_cripto,Hash por Chunk (SHA-256),5,False,11.2572,1.863,0.3297,63.602,62915520,3.0,0.83,52.13
+E6,hash_completo_sem_cripto,Hash Completo (SHA-256),0,True,10.9313,1.918,0.3059,68.553,62915520,3.0,1.29,76.61
+E6,hash_completo_sem_cripto,Hash Completo (SHA-256),1,False,10.8449,1.934,0.1568,133.779,62915520,3.0,1.15,59.8
+E6,hash_completo_sem_cripto,Hash Completo (SHA-256),2,False,9.9367,2.111,0.1942,108.015,62915520,3.0,1.89,72.43
+E6,hash_completo_sem_cripto,Hash Completo (SHA-256),3,False,10.5605,1.986,0.2979,70.406,62915520,3.0,1.04,52.46
+E6,hash_completo_sem_cripto,Hash Completo (SHA-256),4,False,11.1362,1.883,0.3141,66.773,62915520,3.0,1.54,69.65
+E6,hash_completo_sem_cripto,Hash Completo (SHA-256),5,False,12.8682,1.63,0.3903,53.728,62915520,3.0,1.58,60.05
+E6,hash_completo_aes256gcm,SHA-256 + AES-256-GCM,0,True,11.3468,1.848,0.5088,41.218,62915940,3.0001,1.65,49.14
+E6,hash_completo_aes256gcm,SHA-256 + AES-256-GCM,1,False,13.0868,1.602,0.5548,37.803,62915940,3.0001,1.31,42.25
+E6,hash_completo_aes256gcm,SHA-256 + AES-256-GCM,2,False,9.7589,2.149,0.4407,47.585,62915940,3.0001,1.6,49.63
+E6,hash_completo_aes256gcm,SHA-256 + AES-256-GCM,3,False,8.17,2.567,0.4944,42.422,62915940,3.0001,1.72,47.41
+E6,hash_completo_aes256gcm,SHA-256 + AES-256-GCM,4,False,8.474,2.475,0.4406,47.594,62915940,3.0001,2.03,56.74
+E6,hash_completo_aes256gcm,SHA-256 + AES-256-GCM,5,False,8.3791,2.503,0.4561,45.979,62915940,3.0001,2.24,44.53

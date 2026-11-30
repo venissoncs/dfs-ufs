@@ -1,0 +1,393 @@
+{
+  "environment": {
+    "date_utc": "2026-11-30T19:14:00.475779+00:00",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD",
+    "cpu_count": 8,
+    "memory_gb": null,
+    "python": "3.14.0",
+    "httpx": "0.28.1",
+    "git": {
+      "commit": "0bb7d68a6a6286209cac90862943a5ba9b10904d",
+      "describe": "parte2-v1-5-g0bb7d68",
+      "branch": "feat/testes-e5-e6-pessoa4"
+    },
+    "deployment": "1 controlador + N storage nodes como processos locais na MESMA máquina física (rede = loopback; discos = pastas no mesmo disco físico)"
+  },
+  "E5": {
+    "file_size_mb": 20,
+    "valid_repetitions": 5,
+    "warmup_discarded": true,
+    "by_replication_factor": {
+      "N=1": {
+        "N": 1,
+        "write_time_sec": {
+          "mean": 3.9361,
+          "stdev": 0.3656,
+          "ci95": 0.4538,
+          "min": 3.5676,
+          "max": 4.3816,
+          "n": 5
+        },
+        "write_throughput_MBps": {
+          "mean": 5.364,
+          "stdev": 0.4856,
+          "ci95": 0.6028,
+          "min": 4.786,
+          "max": 5.878,
+          "n": 5
+        },
+        "read_time_sec": {
+          "mean": 0.2779,
+          "stdev": 0.0321,
+          "ci95": 0.0398,
+          "min": 0.2264,
+          "max": 0.3118,
+          "n": 5
+        },
+        "read_throughput_MBps": {
+          "mean": 76.349,
+          "stdev": 9.7305,
+          "ci95": 12.08,
+          "min": 67.263,
+          "max": 92.633,
+          "n": 5
+        },
+        "storage_overhead_ratio": {
+          "mean": 1.0,
+          "stdev": 0.0,
+          "ci95": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 5
+        }
+      },
+      "N=2": {
+        "N": 2,
+        "write_time_sec": {
+          "mean": 6.1278,
+          "stdev": 0.6913,
+          "ci95": 0.8583,
+          "min": 5.6416,
+          "max": 7.3293,
+          "n": 5
+        },
+        "write_throughput_MBps": {
+          "mean": 3.4532,
+          "stdev": 0.3458,
+          "ci95": 0.4293,
+          "min": 2.861,
+          "max": 3.717,
+          "n": 5
+        },
+        "read_time_sec": {
+          "mean": 0.2858,
+          "stdev": 0.0109,
+          "ci95": 0.0135,
+          "min": 0.274,
+          "max": 0.2965,
+          "n": 5
+        },
+        "read_throughput_MBps": {
+          "mean": 73.476,
+          "stdev": 2.8158,
+          "ci95": 3.4957,
+          "min": 70.72,
+          "max": 76.552,
+          "n": 5
+        },
+        "storage_overhead_ratio": {
+          "mean": 2.0,
+          "stdev": 0.0,
+          "ci95": 0.0,
+          "min": 2.0,
+          "max": 2.0,
+          "n": 5
+        }
+      },
+      "N=3": {
+        "N": 3,
+        "write_time_sec": {
+          "mean": 10.8066,
+          "stdev": 1.5755,
+          "ci95": 1.9559,
+          "min": 8.2174,
+          "max": 12.3388,
+          "n": 5
+        },
+        "write_throughput_MBps": {
+          "mean": 1.9796,
+          "stdev": 0.3349,
+          "ci95": 0.4157,
+          "min": 1.7,
+          "max": 2.552,
+          "n": 5
+        },
+        "read_time_sec": {
+          "mean": 0.3007,
+          "stdev": 0.0905,
+          "ci95": 0.1124,
+          "min": 0.1765,
+          "max": 0.3897,
+          "n": 5
+        },
+        "read_throughput_MBps": {
+          "mean": 76.2606,
+          "stdev": 27.5098,
+          "ci95": 34.1525,
+          "min": 53.81,
+          "max": 118.818,
+          "n": 5
+        },
+        "storage_overhead_ratio": {
+          "mean": 3.0,
+          "stdev": 0.0,
+          "ci95": 0.0,
+          "min": 3.0,
+          "max": 3.0,
+          "n": 5
+        }
+      },
+      "N=4": {
+        "N": 4,
+        "write_time_sec": {
+          "mean": 13.2251,
+          "stdev": 1.1533,
+          "ci95": 1.4318,
+          "min": 12.2551,
+          "max": 15.1752,
+          "n": 5
+        },
+        "write_throughput_MBps": {
+          "mean": 1.5944,
+          "stdev": 0.1282,
+          "ci95": 0.1592,
+          "min": 1.382,
+          "max": 1.711,
+          "n": 5
+        },
+        "read_time_sec": {
+          "mean": 0.3027,
+          "stdev": 0.034,
+          "ci95": 0.0422,
+          "min": 0.2739,
+          "max": 0.3573,
+          "n": 5
+        },
+        "read_throughput_MBps": {
+          "mean": 69.9256,
+          "stdev": 7.3116,
+          "ci95": 9.0771,
+          "min": 58.699,
+          "max": 76.566,
+          "n": 5
+        },
+        "storage_overhead_ratio": {
+          "mean": 4.0001,
+          "stdev": 0.0,
+          "ci95": 0.0,
+          "min": 4.0001,
+          "max": 4.0001,
+          "n": 5
+        }
+      }
+    }
+  },
+  "E6": {
+    "file_size_mb": 20,
+    "replication_factor": 3,
+    "valid_repetitions": 5,
+    "warmup_discarded": true,
+    "by_mode": {
+      "sem_hash_sem_cripto": {
+        "label": "Sem Hash Cliente / Sem Cripto",
+        "hash_mode": "none",
+        "encrypted": false,
+        "write_throughput_MBps": {
+          "mean": 2.0922,
+          "stdev": 0.2466,
+          "ci95": 0.3062,
+          "min": 1.762,
+          "max": 2.36,
+          "n": 5
+        },
+        "read_throughput_MBps": {
+          "mean": 67.2462,
+          "stdev": 6.1502,
+          "ci95": 7.6352,
+          "min": 57.635,
+          "max": 72.46,
+          "n": 5
+        },
+        "write_cpu_pct": {
+          "mean": 1.148,
+          "stdev": 0.2668,
+          "ci95": 0.3312,
+          "min": 0.85,
+          "max": 1.44,
+          "n": 5
+        },
+        "read_cpu_pct": {
+          "mean": 62.758,
+          "stdev": 13.4306,
+          "ci95": 16.6736,
+          "min": 48.59,
+          "max": 84.84,
+          "n": 5
+        },
+        "storage_overhead_ratio": {
+          "mean": 3.0,
+          "stdev": 0.0,
+          "ci95": 0.0,
+          "min": 3.0,
+          "max": 3.0,
+          "n": 5
+        }
+      },
+      "hash_chunk_sem_cripto": {
+        "label": "Hash por Chunk (SHA-256)",
+        "hash_mode": "chunk_only",
+        "encrypted": false,
+        "write_throughput_MBps": {
+          "mean": 1.9412,
+          "stdev": 0.1789,
+          "ci95": 0.2221,
+          "min": 1.703,
+          "max": 2.16,
+          "n": 5
+        },
+        "read_throughput_MBps": {
+          "mean": 75.6122,
+          "stdev": 23.4224,
+          "ci95": 29.0781,
+          "min": 58.208,
+          "max": 115.355,
+          "n": 5
+        },
+        "write_cpu_pct": {
+          "mean": 1.126,
+          "stdev": 0.4672,
+          "ci95": 0.58,
+          "min": 0.51,
+          "max": 1.61,
+          "n": 5
+        },
+        "read_cpu_pct": {
+          "mean": 63.422,
+          "stdev": 14.4682,
+          "ci95": 17.9618,
+          "min": 52.04,
+          "max": 87.19,
+          "n": 5
+        },
+        "storage_overhead_ratio": {
+          "mean": 3.0,
+          "stdev": 0.0,
+          "ci95": 0.0,
+          "min": 3.0,
+          "max": 3.0,
+          "n": 5
+        }
+      },
+      "hash_completo_sem_cripto": {
+        "label": "Hash Completo (SHA-256)",
+        "hash_mode": "full",
+        "encrypted": false,
+        "write_throughput_MBps": {
+          "mean": 1.9088,
+          "stdev": 0.1774,
+          "ci95": 0.2202,
+          "min": 1.63,
+          "max": 2.111,
+          "n": 5
+        },
+        "read_throughput_MBps": {
+          "mean": 86.5402,
+          "stdev": 33.2429,
+          "ci95": 41.2699,
+          "min": 53.728,
+          "max": 133.779,
+          "n": 5
+        },
+        "write_cpu_pct": {
+          "mean": 1.44,
+          "stdev": 0.345,
+          "ci95": 0.4284,
+          "min": 1.04,
+          "max": 1.89,
+          "n": 5
+        },
+        "read_cpu_pct": {
+          "mean": 62.878,
+          "stdev": 8.1103,
+          "ci95": 10.0686,
+          "min": 52.46,
+          "max": 72.43,
+          "n": 5
+        },
+        "storage_overhead_ratio": {
+          "mean": 3.0,
+          "stdev": 0.0,
+          "ci95": 0.0,
+          "min": 3.0,
+          "max": 3.0,
+          "n": 5
+        }
+      },
+      "hash_completo_aes256gcm": {
+        "label": "SHA-256 + AES-256-GCM",
+        "hash_mode": "full",
+        "encrypted": true,
+        "write_throughput_MBps": {
+          "mean": 2.2592,
+          "stdev": 0.4015,
+          "ci95": 0.4984,
+          "min": 1.602,
+          "max": 2.567,
+          "n": 5
+        },
+        "read_throughput_MBps": {
+          "mean": 44.2766,
+          "stdev": 4.1891,
+          "ci95": 5.2007,
+          "min": 37.803,
+          "max": 47.594,
+          "n": 5
+        },
+        "write_cpu_pct": {
+          "mean": 1.78,
+          "stdev": 0.3643,
+          "ci95": 0.4523,
+          "min": 1.31,
+          "max": 2.24,
+          "n": 5
+        },
+        "read_cpu_pct": {
+          "mean": 48.112,
+          "stdev": 5.5775,
+          "ci95": 6.9242,
+          "min": 42.25,
+          "max": 56.74,
+          "n": 5
+        },
+        "storage_overhead_ratio": {
+          "mean": 3.0001,
+          "stdev": 0.0,
+          "ci95": 0.0,
+          "min": 3.0001,
+          "max": 3.0001,
+          "n": 5
+        }
+      }
+    },
+    "throughput_loss_pct": {
+      "hash_vs_none_write_pct": 8.77,
+      "hash_vs_none_read_pct": -28.69,
+      "aes_vs_hash_only_write_pct": -18.36,
+      "aes_vs_hash_only_read_pct": 48.84,
+      "total_aes_hash_vs_none_write_pct": -7.98,
+      "total_aes_hash_vs_none_read_pct": 34.16
+    }
+  }
+}

@@ -1,0 +1,147 @@
+{"timestamp": "2026-11-30T19:05:47.459182+00:00", "level": "INFO", "component": "node4", "event": "REGISTERED_WITH_CONTROLLER", "target_id": "http://127.0.0.1:23000"}
+{"timestamp": "2026-11-30T19:05:48.164389+00:00", "level": "ERROR", "component": "node4", "event": "CHUNK_WRITE_HASH_MISMATCH", "target_id": "4c68cf67-9bec-4c18-ba6d-bcb763756296", "expected": "0000000000000000000000000000000000000000000000000000000000000000", "actual": "9eb9505e2bf87cce545b7424580688d62dcd90b827a2a21356fe1d48ec76926b"}
+{"timestamp": "2026-11-30T19:09:19.913713+00:00", "level": "INFO", "component": "node4", "event": "REGISTERED_WITH_CONTROLLER", "target_id": "http://127.0.0.1:23000"}
+{"timestamp": "2026-11-30T19:09:21.644599+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "a4337f31-fb06-4d01-99e4-cdf2f5e655e7", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:09:23.628809+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "6dcc1d26-c401-458d-b98f-30e270724e80", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:09:30.999936+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "fe155706-9f1b-4d37-8610-04f382fb4f10", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:09:33.987963+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "a4337f31-fb06-4d01-99e4-cdf2f5e655e7", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:09:34.006147+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "6dcc1d26-c401-458d-b98f-30e270724e80", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:09:34.078722+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "fe155706-9f1b-4d37-8610-04f382fb4f10", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:09:34.980719+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "0d00df72-244d-481b-b1f0-dd36236e5fd1", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:09:40.076421+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "30b0ad27-c8b3-4fd9-b436-24aed29f1da2", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:09:41.640865+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "8fd38e49-4b55-4a88-8ad7-be956b2a9c9d", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:09:44.024466+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "0d00df72-244d-481b-b1f0-dd36236e5fd1", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:09:44.098282+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "30b0ad27-c8b3-4fd9-b436-24aed29f1da2", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:09:44.122409+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "8fd38e49-4b55-4a88-8ad7-be956b2a9c9d", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:09:45.703291+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "16a39fd7-28ba-43fc-a2a3-8b4a941b84ff", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:09:49.392489+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "16870e88-8c16-4a2c-8f00-5cb19b5c4868", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:09:51.326191+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "7acd0e61-cf94-4cf4-94b1-05223c4eab89", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:09:54.969153+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "16a39fd7-28ba-43fc-a2a3-8b4a941b84ff", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:09:55.021834+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "16870e88-8c16-4a2c-8f00-5cb19b5c4868", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:09:55.044386+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "7acd0e61-cf94-4cf4-94b1-05223c4eab89", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:09:56.515580+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "0cca5364-f5a1-4828-aac1-6b25f853684e", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:00.104794+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "724597d4-d460-4ce4-b70b-5ac50910e06d", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:01.164400+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "03cd4bb4-f376-44b7-b4e3-ccf35d1d0c62", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:04.694631+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "0cca5364-f5a1-4828-aac1-6b25f853684e", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:10:04.750374+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "724597d4-d460-4ce4-b70b-5ac50910e06d", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:10:04.763997+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "03cd4bb4-f376-44b7-b4e3-ccf35d1d0c62", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:10:06.259236+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "6df3aa40-a19b-4e69-90e3-fd6f283bc1aa", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:10.050583+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "36f129de-a40a-4a45-93ad-ab92843d0c70", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:12.948808+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "62852283-0043-4128-836d-b724019929ad", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:16.435768+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "6df3aa40-a19b-4e69-90e3-fd6f283bc1aa", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:10:16.478692+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "36f129de-a40a-4a45-93ad-ab92843d0c70", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:10:16.496759+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "62852283-0043-4128-836d-b724019929ad", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:10:18.393502+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "dedf0aea-dd2c-4b38-942c-1a1d8ed85194", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:22.119134+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "2c05b880-53ad-487d-939f-00d196051ee6", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:23.831681+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "fc80b86b-7efc-4f56-85c1-c5482768d929", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:29.574094+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "dedf0aea-dd2c-4b38-942c-1a1d8ed85194", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:10:29.623589+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "2c05b880-53ad-487d-939f-00d196051ee6", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:10:29.646326+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "fc80b86b-7efc-4f56-85c1-c5482768d929", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:10:31.919228+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "6e6cbc68-9325-4e11-ac8c-33bd16a224e5", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:35.764788+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "8e97e084-3eb2-43df-a947-b725039e0a2f", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:38.148828+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "cc1c730f-bd94-4328-9d35-07ebf3b6fe90", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:41.837801+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "6e6cbc68-9325-4e11-ac8c-33bd16a224e5", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:10:41.891389+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "8e97e084-3eb2-43df-a947-b725039e0a2f", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:10:41.918101+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "cc1c730f-bd94-4328-9d35-07ebf3b6fe90", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:10:43.617286+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "e96961fc-d965-4ed9-b907-c1bc2e6d947a", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:49.019215+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "ad82997f-8b5d-46c3-a725-0fbdb6465079", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:50.815238+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "31b28803-84cc-44b2-8ecd-3241ebf82d07", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:10:54.962525+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "e96961fc-d965-4ed9-b907-c1bc2e6d947a", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:10:55.019104+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "ad82997f-8b5d-46c3-a725-0fbdb6465079", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:10:55.034534+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "31b28803-84cc-44b2-8ecd-3241ebf82d07", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:10:56.378508+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "662afec5-7796-4090-95ad-4cd9ace6d2ad", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:01.016877+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "c82a3cec-2a18-4b5a-b4b6-8cfa4001c4f9", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:02.515997+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "45f45ad6-f172-4268-918e-31172630d7e4", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:06.280605+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "662afec5-7796-4090-95ad-4cd9ace6d2ad", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:11:06.342393+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "c82a3cec-2a18-4b5a-b4b6-8cfa4001c4f9", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:11:06.367344+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "45f45ad6-f172-4268-918e-31172630d7e4", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:11:07.765536+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "084d37b3-912e-4c0e-9dee-b948fb7785a5", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:11.527509+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "6afb8b7a-e61d-449e-9fc9-6322d994198b", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:12.737077+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "ef62bc5b-5f72-4dc0-bb8c-d26d939eedd1", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:17.095652+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "084d37b3-912e-4c0e-9dee-b948fb7785a5", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:11:17.157528+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "6afb8b7a-e61d-449e-9fc9-6322d994198b", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:11:17.180359+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "ef62bc5b-5f72-4dc0-bb8c-d26d939eedd1", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:11:19.004172+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "60af956c-6866-4dba-ba78-28a07032e10f", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:23.427462+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "a1acf499-46fa-43cc-8c50-865f32b430de", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:25.469809+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "71725b13-84e4-4536-8acf-8617b7e7b0c3", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:29.283541+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "60af956c-6866-4dba-ba78-28a07032e10f", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:11:29.331547+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "a1acf499-46fa-43cc-8c50-865f32b430de", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:11:29.354537+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "71725b13-84e4-4536-8acf-8617b7e7b0c3", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:11:31.081131+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "a48fb9a1-0e94-4a5a-9e25-3867360b1f30", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:35.790691+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "2ea5fb59-0aa5-48b2-8f8d-4b23b60c3b28", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:37.174304+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "fd20b9f3-dc58-4f69-b423-cb628673eac5", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:41.597571+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "a48fb9a1-0e94-4a5a-9e25-3867360b1f30", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:11:41.658107+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "2ea5fb59-0aa5-48b2-8f8d-4b23b60c3b28", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:11:41.674548+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "fd20b9f3-dc58-4f69-b423-cb628673eac5", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:11:43.388773+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "a8f8170a-4db3-42b7-aa1e-0984a9e2ebdb", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:48.209448+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "1a761c2c-bbe0-4d86-9c0b-e700b9476e61", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:50.089277+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "ed426aeb-66f2-426e-8444-bac44b5871bb", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:11:53.736491+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "a8f8170a-4db3-42b7-aa1e-0984a9e2ebdb", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:11:53.785676+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "1a761c2c-bbe0-4d86-9c0b-e700b9476e61", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:11:53.812009+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "ed426aeb-66f2-426e-8444-bac44b5871bb", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:11:55.692631+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "46e442a3-a3f8-4d24-98c8-8b21c72099c5", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:00.154430+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "aa29689a-cfc4-4de8-bdb9-ddb249bcb291", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:01.674070+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "308b84fb-b576-479c-9118-dedabab5d77f", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:05.247463+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "46e442a3-a3f8-4d24-98c8-8b21c72099c5", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:12:05.307562+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "aa29689a-cfc4-4de8-bdb9-ddb249bcb291", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:12:05.324509+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "308b84fb-b576-479c-9118-dedabab5d77f", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:12:06.684323+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "9f708c34-2a1a-4d89-bec8-9ec59a157b11", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:11.549102+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "12bfbce5-5d8f-46d6-b42e-b2c4636f687b", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:13.399732+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "f4c397c5-7a62-44dc-9ed6-f653b5e791b4", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:15.947124+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "9f708c34-2a1a-4d89-bec8-9ec59a157b11", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:12:15.991906+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "12bfbce5-5d8f-46d6-b42e-b2c4636f687b", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:12:16.011530+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "f4c397c5-7a62-44dc-9ed6-f653b5e791b4", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:12:17.829601+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "6a830f81-5c57-4583-b902-5c61397598b9", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:23.390921+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "fcb8d592-9dcc-48f2-bd90-7afa1a804669", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:25.559832+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "917cfbf7-d5af-4b42-a6c3-49813ba210b8", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:27.331475+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "6a830f81-5c57-4583-b902-5c61397598b9", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:12:27.379521+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "fcb8d592-9dcc-48f2-bd90-7afa1a804669", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:12:27.399553+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "917cfbf7-d5af-4b42-a6c3-49813ba210b8", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:12:30.953420+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "ced1f431-5d06-4d8b-84cd-587ded550214", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:37.165142+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "ec0c10b8-4148-4116-86b2-987dffd4deec", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:39.714556+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "ced1f431-5d06-4d8b-84cd-587ded550214", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:12:39.777641+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "ec0c10b8-4148-4116-86b2-987dffd4deec", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:12:40.054039+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "bb25718e-a589-434e-822c-f07310cfe2d6", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:42.575383+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "751ee15c-9ddf-42b9-b737-e8b5da92da71", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:46.557113+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "a1c34fba-9e19-48ec-9011-944f263f28bb", "disk_id": "disk1", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:48.333463+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "b57b3265-c9ec-4e6b-a3a6-da2994ad6ef1", "disk_id": "disk2", "size": 4194304}
+{"timestamp": "2026-11-30T19:12:53.640607+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "bb25718e-a589-434e-822c-f07310cfe2d6", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:12:53.683562+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "751ee15c-9ddf-42b9-b737-e8b5da92da71", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:12:53.708016+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "a1c34fba-9e19-48ec-9011-944f263f28bb", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:12:53.733137+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "b57b3265-c9ec-4e6b-a3a6-da2994ad6ef1", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:12:56.369784+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "71b1e839-ffbe-4cb8-ba27-d6ff2cf4924a", "disk_id": "disk1", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:02.513841+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "52ea3db5-37f3-4b97-ad74-670650d8370b", "disk_id": "disk1", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:04.575304+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "6cd14811-74b9-46fe-a233-c48b5716f8e4", "disk_id": "disk2", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:06.582681+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "71b1e839-ffbe-4cb8-ba27-d6ff2cf4924a", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:13:06.622745+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "52ea3db5-37f3-4b97-ad74-670650d8370b", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:13:06.658436+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "6cd14811-74b9-46fe-a233-c48b5716f8e4", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:13:10.279577+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "0c37bd1b-c181-47c9-8fbf-24373a3fc9ee", "disk_id": "disk2", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:14.986141+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "7e4a3820-e901-42dd-bff6-a9eb7ab23567", "disk_id": "disk1", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:18.040771+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "f72d5bd6-2a61-45cb-a7d0-064463ecca9c", "disk_id": "disk2", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:20.804972+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "0c37bd1b-c181-47c9-8fbf-24373a3fc9ee", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:13:20.862038+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "7e4a3820-e901-42dd-bff6-a9eb7ab23567", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:13:20.887779+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "f72d5bd6-2a61-45cb-a7d0-064463ecca9c", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:13:22.977353+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "756f2364-939d-46c9-93f6-04a134b0b6bb", "disk_id": "disk1", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:26.543919+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "348adfe9-39f2-4038-9fc3-6b5b3076b3fe", "disk_id": "disk1", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:28.300615+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "8533bc15-5e3a-4125-b763-e2d629ca6a92", "disk_id": "disk2", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:31.736465+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "756f2364-939d-46c9-93f6-04a134b0b6bb", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:13:31.779005+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "348adfe9-39f2-4038-9fc3-6b5b3076b3fe", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:13:31.801824+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "8533bc15-5e3a-4125-b763-e2d629ca6a92", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:13:33.279686+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "a16b261c-4102-44e2-979f-496b7051f62e", "disk_id": "disk2", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:36.207547+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "8443f4fd-9c45-4b3d-8d67-af9634e9d353", "disk_id": "disk1", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:37.238469+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "f97e5395-a699-43d2-8646-e138a3200149", "disk_id": "disk2", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:41.104640+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "a16b261c-4102-44e2-979f-496b7051f62e", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:13:41.140847+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "8443f4fd-9c45-4b3d-8d67-af9634e9d353", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:13:41.163505+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "f97e5395-a699-43d2-8646-e138a3200149", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:13:42.511551+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "72444196-820f-4d31-abee-c2d92a4aba5b", "disk_id": "disk1", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:45.809031+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "19daea3f-11c2-414d-a1c2-1d68b174c97e", "disk_id": "disk1", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:47.047649+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "088fb6e9-a16e-43ab-86b4-814549b82a73", "disk_id": "disk2", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:50.669367+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "72444196-820f-4d31-abee-c2d92a4aba5b", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:13:50.711581+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "19daea3f-11c2-414d-a1c2-1d68b174c97e", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:13:50.725365+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "088fb6e9-a16e-43ab-86b4-814549b82a73", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:13:52.015592+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "ac68d247-871f-4add-ac42-166dd629d8cd", "disk_id": "disk2", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:56.356687+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "ef82187f-1e3e-4a5a-ab92-d084001d998b", "disk_id": "disk1", "size": 4194332}
+{"timestamp": "2026-11-30T19:13:58.132695+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_STORED", "target_id": "06952f89-d12e-490e-9fde-dfa5c94ca913", "disk_id": "disk2", "size": 4194332}
+{"timestamp": "2026-11-30T19:14:00.268925+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "ac68d247-871f-4add-ac42-166dd629d8cd", "disk_id": "disk2"}
+{"timestamp": "2026-11-30T19:14:00.366692+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "ef82187f-1e3e-4a5a-ab92-d084001d998b", "disk_id": "disk1"}
+{"timestamp": "2026-11-30T19:14:00.388394+00:00", "level": "INFO", "component": "node4", "event": "CHUNK_DELETED", "target_id": "06952f89-d12e-490e-9fde-dfa5c94ca913", "disk_id": "disk2"}
