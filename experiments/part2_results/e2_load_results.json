@@ -1,0 +1,30 @@
+[
+    {
+        "num_clientes": 1,
+        "vazao_mbs": 32.0,
+        "latencia_media_ms": 31.21,
+        "latencia_p95_ms": 55.37,
+        "total_requisicoes": 10
+    },
+    {
+        "num_clientes": 2,
+        "vazao_mbs": 26.65,
+        "latencia_media_ms": 37.47,
+        "latencia_p95_ms": 58.6,
+        "total_requisicoes": 10
+    },
+    {
+        "num_clientes": 4,
+        "vazao_mbs": 29.78,
+        "latencia_media_ms": 59.64,
+        "latencia_p95_ms": 140.94,
+        "total_requisicoes": 20
+    },
+    {
+        "num_clientes": 8,
+        "vazao_mbs": 34.27,
+        "latencia_media_ms": 89.27,
+        "latencia_p95_ms": 193.58,
+        "total_requisicoes": 40
+    }
+]

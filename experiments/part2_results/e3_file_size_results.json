@@ -1,0 +1,9 @@
+[
+    {
+        "tamanho_arquivo_bytes": 10240,
+        "num_clientes": 2,
+        "vazao_mbs": 0.32,
+        "latencia_media_ms": 57.94,
+        "latencia_p95_ms": 107.01
+    }
+]
